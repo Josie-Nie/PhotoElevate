@@ -12,4 +12,4 @@
 - Zeng et al. (2019), [Reliable and Efficient Image Cropping](https://github.com/HuiZeng/Grid-Anchor-based-Image-Cropping-Pytorch). Grid anchors limit the candidate search.
 - Zeng et al. (2020), [Grid Anchor based Image Cropping](https://arxiv.org/abs/1909.08989). Use human ratings to evaluate within-image ranking. Verify the journal archive version, splits and data terms before use.
 
-FiveK mirror details and verified split counts are recorded in the README. GAIC has not been downloaded.
+FiveK mirror details and verified split counts are recorded in the README. The GAIC journal release contains 3,336 source images. See README for the actual splits and the [author loader](https://github.com/HuiZeng/Grid-Anchor-based-Image-Cropping-Pytorch/blob/master/croppingDataset.py) for label conventions.

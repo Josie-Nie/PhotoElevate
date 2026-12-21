@@ -39,3 +39,17 @@ Run these files in order using the project interpreter in PyCharm.
 3. src/photoelevate/fivek.py checks one batch per split. FiveK(split) returns full-size RGB tensors in [0,1] plus the ID. Use batch size one at native resolution. FiveK(split, 256) takes paired random training crops or center crops for the smoke test. Use full images for final evaluation.
 
 All 5,000 pairs had a 480-pixel short side. For supervised learning we combined both disjoint 2,250-ID training lists and sampled 500 validation IDs with Python Random(5910) from sorted IDs. This leaves 4,000 training pairs. The supplied test list contains 498 IDs. Unlisted a0160 and a2952 are retained separately. Training mean per-image luma (Pillow L, 0–255) was 84.96 for input and 105.11 for Expert C. This describes the dataset only.
+
+## GAIC journal dataset
+
+Use the [authors' journal release](https://github.com/HuiZeng/Grid-Anchor-based-Image-Cropping-Pytorch#usage). Run scripts/download_gaic.py once, then scripts/prepare_gaic.py and src/photoelevate/gaic.py in PyCharm. The downloader pins the SHA-256 observed on our first download. The archive remains local. Review image permissions before redistribution.
+
+| Source split | Images | Rated boxes | Excluded (-2) | Mean MOS |
+|---|---:|---:|---:|---:|
+| train | 2636 | 227755 | 3734 | 2.955 |
+| val | 200 | 17164 | 181 | 2.951 |
+| test | 500 | 43123 | 472 | 2.928 |
+
+Following the author loader, keep six scores below 1 and skip only -2. CSV coordinates are left, top, right, bottom in source pixels. The local summary data/processed/gaic.json uses bins [0,1), [1,2), [2,3), [3,4), [4,5]. Open results/gaic.html locally for eight validation comparisons.
+
+GAIC(split) returns a 224 by 224 ImageNet-normalized crop, relative left/top/width/height/area, raw MOS, source ID and pixel box. Use dataset.groups[image_id] to rank candidates within a photo. No pretrained weights are required for data loading.
