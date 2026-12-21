@@ -19,3 +19,7 @@ Codex checked the published reader against the archive, preserved the journal sp
 ## Phase 4
 
 Codex implemented tied ranking metrics and used an exact expectation for random selection. Unit checks covered reversed ranks, ties and image extremes. All 2,600 per-image records were aggregated again to check summary consistency. Consider whether the edge heuristic rewards crop area when reviewing examples.
+
+## Phase 5A
+
+Codex implemented the model, training loop and synthetic checks. The no-argument launcher runs inference only. A temporary checkpoint round-trip tested serialization before any optimizer updates. A real interrupted run still needs verification after training is authorized.

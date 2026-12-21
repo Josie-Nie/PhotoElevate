@@ -57,3 +57,7 @@ GAIC(split) returns a 224 by 224 ImageNet-normalized crop, relative left/top/wid
 ## Traditional baselines (validation only)
 
 After preparing both datasets, run scripts/run_baselines.py then scripts/plot_baselines.py with the project interpreter in PyCharm. The Windows chart script uses Arial. Open results/baselines/index.html for six seeded comparisons per task (seed 5910). Each CSV contains one row per photo and method. Local examples stay outside Git. See docs/experiments.md for scoring details.
+
+## Residual U-Net
+
+See the [PyCharm walkthrough](docs/pycharm_enhancement.md). Running scripts/train_enhancement.py without arguments checks synthetic inference only. Training requires --train, --loss and --run together. Configuration lives in configs/enhancement.toml.

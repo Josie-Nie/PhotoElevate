@@ -21,3 +21,7 @@ FiveK uses 500 pairs at native 480p. Brightness adds the rounded training mean l
 GAIC averages 200 per-source metrics across 17,164 labeled candidates. Center ranks by negative squared normalized center distance. Edge thirds sums Sobel magnitude on a 96 by 96 grid with Gaussian weights near the nearest thirds intersection (sigma 0.15 of each crop extent). The sum can favor larger boxes. SRCC uses average ranks for ties. Tied predicted winners receive uniform selection probability. Random metrics integrate over uniform permutations. The seeded gallery illustrates one draw. Best MOS is a label-based reference only.
 
 Run outputs in results/baselines include summary.json and both metrics PNGs. Brightness improved PSNR for 358 of 500 photos but reduced mean SSIM. No test split was evaluated. These fixed settings were not tuned by grid search.
+
+## Phase 5A protocol (untrained)
+
+Use 32/64/128/256 channels, three skip connections and a zero-initialized RGB correction. Compare L1 with L1 + 0.2 (1 − SSIM), seed 5910, AdamW at 0.0001 and 0.01 weight decay. Plan 15 epochs at batch 8 with paired 256-pixel crops and mixed precision. Use native validation pairs at batch 1 and the Phase 4 RGB metrics after rounding predictions to uint8. Save the best mean validation PSNR. No test data enters the trainer. Runtime, gradient stability and training memory remain unmeasured.
