@@ -12,4 +12,4 @@
 - Zeng et al. (2019), [Reliable and Efficient Image Cropping](https://github.com/HuiZeng/Grid-Anchor-based-Image-Cropping-Pytorch). Grid anchors limit the candidate search.
 - Zeng et al. (2020), [Grid Anchor based Image Cropping](https://arxiv.org/abs/1909.08989). Use human ratings to evaluate within-image ranking. Verify the journal archive version, splits and data terms before use.
 
-No archives have been inspected locally.
+FiveK mirror details and verified split counts are recorded in the README. GAIC has not been downloaded.

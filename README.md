@@ -27,3 +27,15 @@ On the original workstation uv is project-local. Use `.\.tools\bin\uv.exe` in pl
 - [Coding agent log](docs/ai_usage.md)
 
 Keep source images in `data/raw`, derived images in `data/processed`, splits in `data/splits` and weights in `checkpoints`. These local artifacts are ignored. Review rights before sharing any images.
+
+## FiveK 480p paired data
+
+The author links returned HTTP 404 during setup. We used the [Zeng 3DLUT FiveK 480p mirror](https://www.kaggle.com/datasets/jesucristo/zeng-3lut-fivek-480p) and selected only the input and expertC JPG/480p folders plus three split lists. Consult the original [research licenses](https://data.csail.mit.edu/graphics/fivek/) before use. The mirror was checked for ZIP integrity and pair structure, not byte identity with the author archive.
+
+Run these files in order using the project interpreter in PyCharm.
+
+1. scripts/download_fivek.py downloads about 3.26 GB on a fresh setup. Allow 21 GB of temporary space for the indexed ZIP, resumable ranges and extracted files. Skip this step when the files are already present.
+2. scripts/prepare_fivek.py checks JPEG decoding and dimensions, writes data/splits/fivek_*.csv and data/processed/fivek.json, and creates results/fivek.html with eight validation comparisons. Keep the preview beside the local data.
+3. src/photoelevate/fivek.py checks one batch per split. FiveK(split) returns full-size RGB tensors in [0,1] plus the ID. Use batch size one at native resolution. FiveK(split, 256) takes paired random training crops or center crops for the smoke test. Use full images for final evaluation.
+
+All 5,000 pairs had a 480-pixel short side. For supervised learning we combined both disjoint 2,250-ID training lists and sampled 500 validation IDs with Python Random(5910) from sorted IDs. This leaves 4,000 training pairs. The supplied test list contains 498 IDs. Unlisted a0160 and a2952 are retained separately. Training mean per-image luma (Pillow L, 0–255) was 84.96 for input and 105.11 for Expert C. This describes the dataset only.
