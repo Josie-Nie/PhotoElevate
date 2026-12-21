@@ -53,3 +53,7 @@ Use the [authors' journal release](https://github.com/HuiZeng/Grid-Anchor-based-
 Following the author loader, keep six scores below 1 and skip only -2. CSV coordinates are left, top, right, bottom in source pixels. The local summary data/processed/gaic.json uses bins [0,1), [1,2), [2,3), [3,4), [4,5]. Open results/gaic.html locally for eight validation comparisons.
 
 GAIC(split) returns a 224 by 224 ImageNet-normalized crop, relative left/top/width/height/area, raw MOS, source ID and pixel box. Use dataset.groups[image_id] to rank candidates within a photo. No pretrained weights are required for data loading.
+
+## Traditional baselines (validation only)
+
+After preparing both datasets, run scripts/run_baselines.py then scripts/plot_baselines.py with the project interpreter in PyCharm. The Windows chart script uses Arial. Open results/baselines/index.html for six seeded comparisons per task (seed 5910). Each CSV contains one row per photo and method. Local examples stay outside Git. See docs/experiments.md for scoring details.

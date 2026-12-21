@@ -15,3 +15,7 @@ Codex found a Kaggle mirror after two author links returned 404. A count check c
 ## GAIC preparation
 
 Codex checked the published reader against the archive, preserved the journal splits and retained six sub-1 ratings. Review the validation gallery for framing and discuss the trade-off of resizing rectangular crops to square inputs.
+
+## Phase 4
+
+Codex implemented tied ranking metrics and used an exact expectation for random selection. Unit checks covered reversed ranks, ties and image extremes. All 2,600 per-image records were aggregated again to check summary consistency. Consider whether the edge heuristic rewards crop area when reviewing examples.
