@@ -1,0 +1,11 @@
+# Defaults for a single 8 GB laptop GPU. Change only before starting a new run.
+seed = 5910
+width = 32
+crop = 256
+batch = 8
+epochs = 15
+lr = 0.0001
+weight_decay = 0.01
+amp = true
+workers = 0
+ssim_weight = 0.2
