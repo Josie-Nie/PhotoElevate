@@ -31,3 +31,7 @@ Codex verified split hashes and validation-selected checkpoints, implemented inf
 ## Phase 6A
 
 Codex separated synthetic checks, frozen feature extraction and optimization. Tests checked equal weighting of unequal candidate groups, cached geometry, checkpoint serialization and safe defaults. Real feature caching and optimizer updates remain untested.
+
+## Phase 6C
+
+Codex added the area comparator after a validation observation, checked split signatures and applied identical test boxes to all selectors. Review cases 286151 and 315966 and consider how choosing a single winner differs from ordering a full list. No further model fitting was performed.

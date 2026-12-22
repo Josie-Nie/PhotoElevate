@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoElevate · GAIC</title>
+<style>
+body{max-width:1280px;margin:auto;background:#102337;color:#f1fafc;padding:3vw;font:16px system-ui}
+select,button{border:1px solid #496076;padding:10px;color:white;background:#1a344a;font:inherit;border-radius:9px;cursor:pointer}
+strong,a,summary,small{color:#81e0c8}nav{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}canvas{width:100%;height:42vh;object-fit:contain;background:#091c2a}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+button.active{outline:2px solid #81e0c8}button canvas{height:120px;margin:8px 0}details{margin:18px 0}summary{cursor:pointer}
+img{max-width:100%;margin:10px auto}p{color:#c2d1db}h1{font-size:clamp(22px,3vw,36px)}
+@media(max-width:640px){main{grid-template-columns:1fr}canvas{height:32vh}}
+</style>
+<nav><small>PHOTOELEVATE　 /　 GAIC · TEST</small><a href="per_image.csv">逐图指标 CSV</a></nav>
+<h1>构图选择与人类评分</h1>
+<nav><select id="pick" aria-label="图片"></select><strong id="info"></strong></nav>
+<main><canvas id="frame"></canvas><canvas id="crop"></canvas></main>
+<section></section>
+<p>点击下方方法查看左侧原图上的裁剪框与右侧输出。MOS 为该框的人类评分，百分比为保留面积。随机选择及并列第一只展示一个例子，汇总指标按期望计算。Human best 仅作参考。</p>
+<details open><summary>独立测试结果</summary><img src="metrics.png" alt="结果"></details>
+<details><summary>训练与面积分布</summary><img src="learning.png" alt="曲线"></details>
+<details><summary>保留面积与人类评分</summary><img src="area_mos.png" alt="面积与评分"></details>
+<script>
+const data=/*DATA*/, get=id=>document.getElementById(id);
+let active=5, photo;
+data.forEach((c,i)=>get('pick').add(new Option(c.id+' · '+c.tag,i)));
+function drawCrop(el,box){
+ const [x,y,r,b]=box;el.width=r-x;el.height=b-y;
+ el.getContext('2d').drawImage(photo,x,y,r-x,b-y,0,0,r-x,b-y);
+}
+function render(){
+ const item=data[get('pick').value].items[active];
+ get('info').textContent=item.name+'  ·  MOS '+item.mos.toFixed(2)+'  ·  保留 '+(item.area*100).toFixed(1)+'%';
+ const frame=get('frame');frame.width=photo.width;frame.height=photo.height;
+ const ctx=frame.getContext('2d');ctx.drawImage(photo,0,0);
+ ctx.fillStyle='rgba(3,12,22,.58)';ctx.fillRect(0,0,photo.width,photo.height);
+ const [x,y,r,b]=item.box;ctx.drawImage(photo,x,y,r-x,b-y,x,y,r-x,b-y);
+ ctx.lineWidth=4;ctx.strokeStyle='#76ffda';ctx.strokeRect(x,y,r-x,b-y);drawCrop(get('crop'),item.box);
+ const pane=document.querySelector('section');pane.replaceChildren();
+ data[get('pick').value].items.forEach((v,i)=>{
+ const btn=document.createElement('button');btn.className=i===active?'active':'';
+ btn.innerHTML=v.name+'<canvas></canvas><small>MOS '+v.mos.toFixed(2)+' · '+Math.round(v.area*100)+'%</small>';
+ drawCrop(btn.querySelector('canvas'),v.box);btn.onclick=()=>{active=i;render()};pane.append(btn);
+ });
+}
+function loadPhoto(){
+ const p=new Image(),key=get('pick').value;
+ document.querySelector('section').replaceChildren();
+ p.onload=()=>{if(key===get('pick').value){photo=p;render()}};p.src=data[key].file;
+}
+get('pick').onchange=loadPhoto;loadPhoto();
+</script></html>

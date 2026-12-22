@@ -85,3 +85,23 @@ Run scripts/evaluate_fivek.py to reproduce the metrics and scripts/report_fivek.
 ## Smart cropping
 
 See [PyCharm instructions](docs/pycharm_cropping.md). Fetch the [official ResNet18 weights](https://download.pytorch.org/models/resnet18-f37072fd.pth) via scripts/download_resnet18.py on fresh checkouts. Run scripts/train_cropping.py with no flags to check both heads using synthetic inputs. The pretrained backbone is local and excluded from Git.
+
+## Smart crop inference
+
+See [the held-out GAIC analysis](docs/gaic_test.md). From the project root, use local pretrained ResNet18 and checkpoints/cropping/geometry/best.pt. In PyCharm run scripts/crop_photo.py with the arguments following the script name.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/crop_photo.py "source.jpg" "crop.png" --ratio auto --preview "box.png"
+```
+
+Choose new PNG paths. Ratios are auto, original, 1:1, 4:5 and 16:9. Add --cpu or --model visual if desired. Output preserves native crop pixels after EXIF orientation and RGB conversion. Metadata and transparency are omitted. With src on the import path, instantiate once per application worker.
+
+```python
+from photoelevate.smart_crop import SmartCropper
+cropper = SmartCropper()
+result = cropper.recommend(pil_image, aspect_ratio="4:5")
+result.image.save("recommendation.png")
+print(result.box, result.score)
+```
+
+Run scripts/evaluate_gaic.py then scripts/report_gaic.py with the prepared journal data and both training histories and local weights to rebuild results/gaic_test/index.html. The plot script uses Windows Arial. The local gallery uses relative links. Photos and weights are excluded from Git.

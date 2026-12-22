@@ -1,0 +1,12 @@
+{
+  "sha256": {
+    "train": "5cc8c3c1ceaf8c4c33466d4834a5300e21afc41a7e22a21930e4e0ee1212aef1",
+    "val": "f0f5a81d2a09338471c1ce3514f18f3c0ce6a42494df0bbad2a9a5122f6d65af",
+    "test": "0a958633b6256617c505c05e91b16a5e6fee34377936b89f8d23d445b757c841",
+    "visual": "13893fcdeb9f4f717b08e2700d7acee2156a3c12ffe8cdafe944d97fb0811d94",
+    "geometry": "de7260f3efce4fa4032b6d782ef4aa7a3ecb24521c6b2b4ec5c9cbd272d0daa4"
+  },
+  "visual": 10,
+  "geometry": 1,
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+}
