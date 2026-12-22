@@ -35,3 +35,7 @@ Codex separated synthetic checks, frozen feature extraction and optimization. Te
 ## Phase 6C
 
 Codex added the area comparator after a validation observation, checked split signatures and applied identical test boxes to all selectors. Review cases 286151 and 315966 and consider how choosing a single winner differs from ordering a full list. No further model fitting was performed.
+
+## Phase 7
+
+Codex combined the frozen networks, measured box overlap and fixed-box color differences, and built an offline preference study. Practice and isolated synthetic tests were kept separate from responses. Review a2073 and record whether its framing differences matter to you.

@@ -1,0 +1,13 @@
+{
+  "n": 498,
+  "changed": 131,
+  "mean_iou": 0.9684965037672376,
+  "median_iou": 1.0,
+  "changed_iou": 0.8802386173746893,
+  "below_08": 9,
+  "crop_first_area": 0.8135259624376017,
+  "enhance_first_area": 0.8109731703407376,
+  "fixed_box_mae": 0.00238644336555976,
+  "median_mae": 0.0023628403432667255,
+  "worst": "a2073"
+}

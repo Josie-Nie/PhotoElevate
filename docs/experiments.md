@@ -29,3 +29,11 @@ Use 32/64/128/256 channels, three skip connections and a zero-initialized RGB co
 ## GAIC head comparison (planned)
 
 A frozen ImageNet ResNet18 encodes each 224-pixel candidate into 512 pooled features. Compare those with the same features plus normalized left, top, width, height and area. Standardize inputs using training rows only. Predict MOS as 3 plus the regression output. Both heads use 128 hidden units, ReLU, dropout 0.2 and Smooth L1 (beta 0.5). Seed 5910, AdamW, 15 epochs. MAE weights candidates equally. Rank metrics weight source photos equally and follow Phase 4 ties. Log undefined correlations separately. Select by validation selected MOS then SRCC. Neither variant uses held-out test data during development.
+
+## Order sensitivity and preference protocol
+
+The frozen Geometry epoch 1 cropper and L1 + SSIM epoch 14 enhancer processed the same 498 FiveK test inputs with 80% strength and automatic framing. These photos were reused for a descriptive order diagnostic, not a newly held-out evaluation. Compare the crop on the source to the crop chosen after enhancement. Intersection over union (IoU) measures box overlap. No aesthetic ground truth is available for these joint outputs.
+
+367 boxes matched exactly. 131 changed (26.3%), including nine with IoU below 0.8. Mean IoU was 0.9685 overall and 0.8802 among changed boxes. Crop-first retained 81.35% on average and enhance-first retained 81.10%. To isolate image context, apply the original crop box to the enhanced full frame and compare with enhancing that same crop directly. Mean per-image RGB MAE was 0.00239 on [0,1]. The lowest overlap case a2073 is shown separately and was outside the seeded study sample.
+
+The study compares four transformations on 12 randomly selected sources, with crop-first fixed before viewing outcomes. The primary descriptive outcome is choice share among non-skipped trials. Distinguish completed sessions, valid votes and unique participants. No human responses were collected during development. The study cannot establish which order is preferred.

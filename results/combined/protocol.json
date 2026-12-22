@@ -1,0 +1,26 @@
+{
+  "seed": 5910,
+  "sample": [
+    "a1928",
+    "a4195",
+    "a1878",
+    "a4462",
+    "a0048",
+    "a2498",
+    "a1794",
+    "a2949",
+    "a4593",
+    "a3223",
+    "a2471",
+    "a0783"
+  ],
+  "strength": 0.8,
+  "ratio": "auto",
+  "primary": "crop_first",
+  "hashes": {
+    "checkpoints/enhancement/fivek_l1_ssim/best.pt": "96eeea835831ebfd2f349d2721a56fbb041c9c6d2b41cae9b469034642db03ea",
+    "checkpoints/cropping/geometry/best.pt": "de7260f3efce4fa4032b6d782ef4aa7a3ecb24521c6b2b4ec5c9cbd272d0daa4",
+    "checkpoints/backbones/resnet18-f37072fd.pth": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "data/splits/fivek_test.csv": "84b384125516655d5d03be4c9df528b32ec0c175f2fa0607c61994397b79144e"
+  }
+}

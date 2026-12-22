@@ -105,3 +105,17 @@ print(result.box, result.score)
 ```
 
 Run scripts/evaluate_gaic.py then scripts/report_gaic.py with the prepared journal data and both training histories and local weights to rebuild results/gaic_test/index.html. The plot script uses Windows Arial. The local gallery uses relative links. Photos and weights are excluded from Git.
+
+## Combined processing and offline preference study
+
+See [PyCharm instructions](docs/pycharm_study.md) for the local Tkinter study and reproduction steps. No web service is required. With src on the import path, construct the pipeline once and pass a PIL image.
+
+```python
+from photoelevate.pipeline import PhotoElevate
+editor = PhotoElevate()
+edit = editor.process(photo, smart_crop=True, enhancement=True,
+                      strength=0.8, aspect_ratio="auto", order="crop_first")
+edit.image.save("combined.png")
+```
+
+Use enhance_first for the reverse order. The returned box refers to the oriented source image. Image weights and study photos are local. Study Practice and Study Summary do not record responses. Use Study Collect only for consenting participants.
