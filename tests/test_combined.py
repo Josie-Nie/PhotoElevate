@@ -10,7 +10,7 @@ from src.photoelevate.pipeline import PhotoElevate, iou
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from preference_study import schedule, save, OPTIONS
-from summarize_preferences import aggregate
+from summarize_preferences import aggregate, audit, breakdown
 
 
 class CombinedTests(unittest.TestCase):
@@ -45,4 +45,11 @@ class CombinedTests(unittest.TestCase):
             counts,n,e=aggregate(folder,ids,"test")
             self.assertEqual((counts[None],n,e,sum(counts.values())),(1,1,0,12))
             self.assertEqual(aggregate(folder,ids,"other")[2],1)
-
+            sessions, _ = audit(folder, ids, "test")
+            breakdown(sessions, ids, folder)
+            with Image.open(folder/'by_photo.png') as chart:
+                self.assertEqual(chart.size, (980, 810))
+            self.assertEqual(len((folder/"by_photo.csv").read_text().splitlines()), 13)
+            save(trials, "test", folder)
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                audit(folder, ids, "test")
