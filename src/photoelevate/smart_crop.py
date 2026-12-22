@@ -1,0 +1,61 @@
+"""Score a grid of native-resolution boxes for photographs outside GAIC."""
+from dataclasses import dataclass
+from itertools import product
+import numpy as np
+from PIL import Image, ImageOps
+from .crop_score import CandidateScorer
+
+RATIOS = {"1:1": (1,1), "4:5": (4,5), "16:9": (16,9)}
+
+
+def candidates(size, aspect_ratio="auto"):
+    w,h = size
+    if min(w,h)<8:
+        raise ValueError("Image must be at least 8 pixels on each side")
+    boxes = {}
+    if aspect_ratio == "auto":
+        # Three margin positions per side, close to GAIC grid anchors.
+        for l,t,r,b in product((1,3,5), repeat=4):
+            box = (round(w*l/24), round(h*t/24), w-round(w*r/24), h-round(h*b/24))
+            boxes[box] = None
+    elif aspect_ratio in RATIOS:
+        a,b = RATIOS[aspect_ratio]
+        limit = min(w//a,h//b)
+        if not limit:
+            raise ValueError("Image too small for this exact ratio")
+        for scale in (1.,.92,.84,.76,.68):
+            unit = max(1,round(limit*scale))
+            dx,dy = a*unit,b*unit
+            for fx,fy in product((.125,.375,.625,.875),repeat=2):
+                x,y = round(fx*(w-dx)),round(fy*(h-dy))
+                boxes[(x,y,x+dx,y+dy)] = None
+    else:
+        raise ValueError("Expected auto, 1:1, 4:5 or 16:9")
+    return list(boxes)
+
+
+@dataclass
+class Recommendation:
+    image: Image.Image
+    box: tuple
+    score: float | None
+    count: int
+
+
+class SmartCropper:
+    def __init__(self, variant="geometry", device=None):
+        self.variant = variant
+        self.scorer = CandidateScorer((variant,), device)
+
+    def recommend(self, image, aspect_ratio="auto"):
+        image = ImageOps.exif_transpose(image).convert("RGB")
+        if aspect_ratio == "original":
+            return Recommendation(image,(0,0,*image.size),None,1)
+        boxes = candidates(image.size, aspect_ratio)
+        scores,_ = self.scorer.score(image, boxes)
+        values = scores[self.variant]
+        i = int(np.argmax(values))
+        return Recommendation(image.crop(boxes[i]),boxes[i],float(values[i]),len(boxes))
+
+    def crop(self, image, aspect_ratio="auto"):
+        return self.recommend(image, aspect_ratio).image
