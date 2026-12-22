@@ -1,0 +1,9 @@
+seed = 5910
+hidden = 128
+dropout = 0.2
+epochs = 15
+lr = 0.001
+weight_decay = 0.01
+beta = 0.5
+batch = 256
+feature_batch = 32
