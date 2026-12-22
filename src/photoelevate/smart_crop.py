@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from .crop_score import CandidateScorer
 
-RATIOS = {"1:1": (1,1), "4:5": (4,5), "16:9": (16,9)}
+RATIOS = {"1:1": (1,1), "4:5": (4,5), "16:9": (16,9), "3:2": (3,2), "4:3": (4,3), "9:16": (9,16)}
 
 
 def candidates(size, aspect_ratio="auto"):
@@ -30,7 +30,7 @@ def candidates(size, aspect_ratio="auto"):
                 x,y = round(fx*(w-dx)),round(fy*(h-dy))
                 boxes[(x,y,x+dx,y+dy)] = None
     else:
-        raise ValueError("Expected auto, 1:1, 4:5 or 16:9")
+        raise ValueError("Unsupported aspect ratio")
     return list(boxes)
 
 

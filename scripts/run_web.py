@@ -1,33 +1,132 @@
-"""Serve the offline PhotoElevate preview on loopback only."""
+"""Local PhotoElevate server. Keep one pair of frozen models per process."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
-from urllib.parse import urlsplit
+import sys
+from threading import Lock
+from time import perf_counter
+import traceback
+from urllib.parse import parse_qs, urlsplit
 
-WEB = Path(__file__).resolve().parents[1] / "web"
+from PIL import Image, ImageOps
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.photoelevate.pipeline import PhotoElevate
+from src.photoelevate.smart_crop import RATIOS
+
+WEB = ROOT / "web"
 FILES = {"/": ("index.html", "text/html; charset=utf-8"),
          "/app.css": ("app.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"),
          "/alpine.png": ("alpine.png", "image/png")}
+MAX_BYTES = 48 * 1024**2
+LOCK = Lock()
 
 
-class Preview(BaseHTTPRequestHandler):
-    def do_GET(self):
-        item = FILES.get(urlsplit(self.path).path)
-        if not item:
-            self.send_error(404)
-            return
-        name, mime = item
-        data = (WEB / name).read_bytes()
-        self.send_response(200)
+def settings(query):
+    params = parse_qs(query, strict_parsing=True, max_num_fields=3)
+    if set(params) != {"crop", "light", "strength"}:
+        raise ValueError("Missing settings")
+    ratio, light, strength = (params[k][0] for k in ("crop", "light", "strength"))
+    if ratio not in ("off", "auto", *RATIOS) or light not in ("0", "1"):
+        raise ValueError("Invalid options")
+    value = int(strength)
+    if not 0 <= value <= 100:
+        raise ValueError("Invalid strength")
+    return dict(smart_crop=ratio != "off", aspect_ratio=ratio if ratio != "off" else "auto",
+                enhancement=light == "1", strength=value / 100)
+
+
+def decode(data):
+    with Image.open(BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as im:
+        if min(im.size) < 32 or max(im.size) > 12000 or im.width * im.height > 25_000_000:
+            raise ValueError("Unsupported dimensions")
+        rgb = ImageOps.exif_transpose(im).convert("RGB")
+        rgb.info.clear()
+        return rgb
+
+
+def png(image):
+    buf = BytesIO()
+    image.save(buf, "PNG", compress_level=2)
+    return buf.getvalue()
+
+
+class Editor(BaseHTTPRequestHandler):
+    timeout = 60
+
+    def reply(self, data, mime, status=200, **headers):
+        self.send_response(status)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-cache")
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; connect-src 'none'; frame-ancestors 'none'")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; "
+                         "connect-src 'self'; frame-ancestors 'none'")
+        for name, value in headers.items():
+            self.send_header(name, str(value))
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except ConnectionError:
+            pass
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/sample.png":
+            return self.reply(self.server.sample, "image/png")
+        if path not in FILES:
+            return self.send_error(404)
+        name, mime = FILES[path]
+        self.reply((WEB / name).read_bytes(), mime)
+
+    def do_POST(self):
+        url = urlsplit(self.path)
+        if url.path != "/edit":
+            return self.send_error(404)
+        origin = "http://127.0.0.1:" + str(self.server.server_port)
+        if self.headers.get("Origin") != origin or self.headers.get("X-PhotoElevate") != "1":
+            return self.send_error(403)
+        try:
+            options = settings(url.query)
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return self.reply(b"Invalid edit settings.", "text/plain", 400)
+        if not 0 < size <= MAX_BYTES:
+            return self.reply(b"Choose a file under 48 MiB.", "text/plain", 413)
+        if not LOCK.acquire(timeout=30):
+            return self.reply(b"Editor busy. Try again.", "text/plain", 503)
+        try:
+            try:
+                image = decode(self.rfile.read(size))
+            except (OSError, ValueError, Image.DecompressionBombError, SyntaxError):
+                return self.reply(b"Use a valid 32 px to 25 MP JPEG, PNG or WebP.", "text/plain", 400)
+            start = perf_counter()
+            result = self.server.models.process(image, **options)
+            elapsed = round(1000 * (perf_counter() - start))
+            print(self.server.device, options, result.box, elapsed, "ms", flush=True)
+            self.reply(png(result.image), "image/png", **{
+                "X-Device": self.server.device, "X-Time-Ms": elapsed,
+                "X-Crop": ",".join(map(str, result.box))})
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            self.reply(b"GPU memory full. Try a smaller photo.", "text/plain", 503)
+        except Exception:
+            traceback.print_exc()
+            self.reply(b"Processing failed. See PyCharm for details.", "text/plain", 500)
+        finally:
+            LOCK.release()
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8000), Preview) as server:
-        print("PhotoElevate   http://127.0.0.1:8000/", flush=True)
+    with ThreadingHTTPServer(("127.0.0.1", 8000), Editor) as server:
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        server.device = device.upper()
+        print("Loading models on", torch.cuda.get_device_name() if device == "cuda" else "CPU", flush=True)
+        server.models = PhotoElevate(device)
+        # Compare matching frames on Home. The editor can also recompose the image.
+        sample = decode((WEB / "alpine.png").read_bytes())
+        server.sample = png(server.models.process(sample, smart_crop=False).image)
+        print("PhotoElevate", server.device, "http://127.0.0.1:8000/", flush=True)
         server.serve_forever()
