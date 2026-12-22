@@ -23,3 +23,7 @@ Codex implemented tied ranking metrics and used an exact expectation for random 
 ## Phase 5A
 
 Codex implemented the model, training loop and synthetic checks. The no-argument launcher runs inference only. A temporary checkpoint round-trip tested serialization before any optimizer updates. A real interrupted run still needs verification after training is authorized.
+
+## Phase 5C
+
+Codex verified split hashes and validation-selected checkpoints, implemented inference and paired analysis, and fixed a missing import during gallery export. Inspect a2123 and a4832 personally before discussing perceptual quality.

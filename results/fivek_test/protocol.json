@@ -1,0 +1,19 @@
+{
+  "hashes": {
+    "train": "4066e121fdfab39d55371a46e0f5de3b22f74edc0e8a5e12ce154a324090f232",
+    "val": "96b0dd9b0f3ece83e063af17851827c2f4e29ef5b105ff5121d4420fd8b441ba",
+    "test": "84b384125516655d5d03be4c9df528b32ec0c175f2fa0607c61994397b79144e"
+  },
+  "shift": 20,
+  "torch": "2.11.0+cu128",
+  "opencv": "5.1.0",
+  "L1": {
+    "epoch": 14,
+    "sha256": "15658982d84a64cf8f43b4cec7e3275500167cfabe5f1bd97694294f02210797"
+  },
+  "L1+SSIM": {
+    "epoch": 14,
+    "sha256": "96eeea835831ebfd2f349d2721a56fbb041c9c6d2b41cae9b469034642db03ea"
+  },
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+}

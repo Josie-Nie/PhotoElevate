@@ -61,3 +61,23 @@ After preparing both datasets, run scripts/run_baselines.py then scripts/plot_ba
 ## Residual U-Net
 
 See the [PyCharm walkthrough](docs/pycharm_enhancement.md). Running scripts/train_enhancement.py without arguments checks synthetic inference only. Training requires --train, --loss and --run together. Configuration lives in configs/enhancement.toml.
+
+## FiveK inference and held-out results
+
+See [the evaluation notes](docs/fivek_test.md). From the project root use the project interpreter and local best.pt files. For PyCharm choose scripts/enhance_photo.py and supply the paths and strength as script parameters.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/enhance_photo.py "source.jpg" "output.png" --strength 0.8
+```
+
+The default is fivek_l1_ssim. Use --model fivek_l1 to compare or --cpu to force CPU. The command creates an RGB PNG without overwriting an existing file. Use sRGB inputs. EXIF orientation is applied, metadata and transparency are not retained. Strength 0 preserves the oriented RGB pixels. At strength 1 the full prediction is returned. Large photos over 1024 pixels on either side use 768-pixel tiles with 64 pixels of context. Seams and quality at camera resolutions have not been benchmarked.
+
+For a long-running application put src on the Python import path and instantiate once.
+
+```python
+from photoelevate.inference import Enhancer
+enhancer = Enhancer()
+result = enhancer.enhance(pil_image, strength=0.8)
+```
+
+Run scripts/evaluate_fivek.py to reproduce the metrics and scripts/report_fivek.py to generate charts and results/fivek_test/index.html locally. Both require local weights, split manifests and data. Chart generation uses Windows Arial and the original validation CSV histories. The timing chart describes this machine. Photo galleries are excluded from Git.

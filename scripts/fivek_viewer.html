@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoElevate · FiveK 独立测试</title>
+<style>
+body{margin:0 auto;padding:3vw;max-width:1230px;background:#102232;color:#f5fafc;font:16px system-ui}
+h1{font-size:clamp(23px,3vw,38px);margin:12px 0} small,a,strong{color:#86dfca}
+select,button{background:#213c50;color:white;border:1px solid #577285;border-radius:8px;padding:10px;max-width:100%;font-size:16px}
+header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+main{position:relative;margin:16px auto 0;width:fit-content;max-width:100%}
+img{display:block;max-width:100%}main img{max-height:62vh}
+#upper{position:absolute;inset:0;width:100%;height:100%}
+#bar{position:absolute;top:0;bottom:0;width:2px;background:white}
+input{display:block;width:85%;margin:15px auto;accent-color:#7bdec6}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:20px 0}
+button{cursor:pointer;font-size:14px}button img{height:120px;object-fit:contain;width:100%;margin:8px 0}
+button.active{outline:2px solid #86dfca}details img{margin:16px auto}summary{cursor:pointer;color:#86dfca}
+</style>
+<header><small>PHOTOELEVATE　 /　 FIVEK · TEST　 /　 498 PAIRS</small><a href="per_image.csv">下载逐图数据</a></header>
+<h1>照片增强与 Expert C 对比</h1>
+<nav><select id="photo" aria-label="样例"></select><strong id="gain"></strong></nav>
+<p>左右拖动滑块对比同一位置。点击下方缩略图切换右侧方法。分数均以 Expert C 为参考。</p>
+<nav><label>左侧　<select id="left"></select></label><label>右侧　<select id="right"></select></label></nav>
+<main><img id="lower" alt="右侧图"><img id="upper" alt="左侧图"><div id="bar"></div></main>
+<input type="range" id="slider" aria-label="分隔位置"><section></section>
+<details open><summary>六种方法的独立测试指标</summary><img src="test_metrics.png" alt="测试指标"></details>
+<details><summary>验证曲线与测试集改善分布</summary><img src="curves_and_gains.png" alt="曲线与直方图"></details>
+<script>
+const cases=/*CASES*/, el=id=>document.getElementById(id);
+for(const [i,c] of cases.entries())el('photo').add(new Option(c.key+' · '+c.tag,i));
+for(const name of Object.keys(cases[0].pics))for(const id of ['left','right'])el(id).add(new Option(name,name));
+el('right').value='L1+SSIM';
+function draw(){
+ const c=cases[el('photo').value], r=el('right').value;
+ el('upper').src=c.pics[el('left').value][0];el('lower').src=c.pics[r][0];
+ el('gain').textContent='L1+SSIM 相对原图　'+(c.gain>0?'+':'')+c.gain+' dB';
+ const panel=document.querySelector('section');panel.replaceChildren();
+ for(const [name,[file,score]] of Object.entries(c.pics)){
+ const btn=document.createElement('button');btn.className=name===r?'active':'';
+ btn.innerHTML=name+'<img src="'+file+'" alt="">'+(score||'参考图');
+ btn.onclick=()=>{el('right').value=name;draw()};panel.append(btn)}
+}
+for(const id of ['photo','left','right'])el(id).onchange=draw;
+el('slider').oninput=()=>{let x=el('slider').value;el('bar').style.left=x+'%';el('upper').style.clipPath='inset(0 '+(100-x)+'% 0 0)'};
+draw();el('slider').oninput();
+</script></html>
