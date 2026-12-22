@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoElevate</title>
+<link rel="stylesheet" href="app.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="#home"><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M2 29 18 12 28 22 M23 17 35 4 58 29" stroke="#1265ff" stroke-width="5" fill="none"/></svg>PhotoElevate</a>
+<nav><a href="#home">Home</a><a href="#editor">Editor</a><a href="#technology">Technology</a></nav>
+<span id="filename"></span>
+<div class="actions"><button id="replace">↺ &nbsp; Replace photo</button><button class="blue" id="export">⇩ &nbsp; Export</button></div>
+</header>
+<input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+<main id="home">
+<h1>Elevate your photos.</h1>
+<p>AI-powered enhancement and smart cropping.</p>
+<div class="cta"><button class="blue" id="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V2 M5 9l7-7 7 7 M3 14v7h18v-7"/></svg>Upload photo</button><button id="sample">Try sample →</button></div>
+<div class="hero">
+<img src="alpine.png" alt="Hiker overlooking an alpine lake at sunset">
+<img src="alpine.png" alt="" class="before">
+<b>Before</b><b>After</b><i></i>
+<input id="split" type="range" aria-label="Before and after divider" value="43">
+</div>
+<footer>Illustrative preview · Browser filters and center cropping only. AI models are offline. <a href="#technology">Explore the research →</a></footer>
+</main>
+<main id="editor" hidden>
+<section class="stage">
+<div id="viewport"><div id="photos"><canvas id="original" aria-label="Original"></canvas><canvas id="edited" aria-label="Edited"></canvas></div></div>
+<div class="tools">
+<div id="modes"><button>Original</button><button>Compare</button><button>Edited</button></div>
+<div><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div>
+</div>
+</section>
+<aside>
+<h2>Adjustments <button id="undo" aria-label="Reset changes">↶</button></h2>
+<button id="optimize" class="blue">✧ &nbsp; Auto Optimize</button>
+<small>Demo only · Local filters and center crop. AI is offline.</small>
+<section>
+<label>AI Enhancement<input id="light" type="checkbox" role="switch"></label>
+<small>Preview brightness and color adjustments.</small>
+<div class="strength">Strength <output id="amount"></output></div>
+<input type="range" id="power" aria-label="Strength">
+<div id="presets"><button>Subtle</button><button>Balanced</button><button>Full</button></div>
+</section>
+<section>
+<label>Smart Cropping<input id="crop" type="checkbox" role="switch"></label>
+<small>Auto keeps the original frame in this demo.</small>
+<p>Aspect ratio</p>
+<div id="ratios"><button>Auto</button><button>1:1</button><button>4:5</button><button>3:2</button><button>4:3</button><button>16:9</button><button>9:16</button></div>
+</section>
+<button id="reset">↺ &nbsp; Reset changes</button>
+</aside>
+</main>
+<main id="technology" hidden>
+<a href="#editor">Open editor →</a>
+<h1>Behind PhotoElevate.</h1>
+<p>Two models, two questions. How closely can a network match a retoucher’s edits? How well can it rank possible crops?</p>
+<div class="cards">
+<article><strong>01 &nbsp; / &nbsp; MIT-Adobe FiveK</strong><h2>Light &amp; color</h2>
+<p>A residual U-Net learns corrections from paired sRGB images and Expert C edits. Adding structural similarity to L1 loss improved both test metrics.</p>
+<table><caption>Enhancement · higher is better</caption><thead><tr><th>Method<th>PSNR (dB)<th>SSIM</thead><tbody>
+<tr><td>Original<td>17.91<td>0.772
+<tr><td>Brightness<td>18.46<td>0.761
+<tr><td>U-Net · L1<td>21.76<td>0.848
+<tr><td>U-Net · L1 + SSIM<td>21.98<td>0.858</tbody></table></article>
+<article><strong>02 &nbsp; / &nbsp; GAIC</strong><h2>Composition</h2>
+<p>Adding crop geometry to visual features improved rank correlation with human scores. The edge-thirds baseline still picked a top-five crop more often.</p>
+<table><caption>Crop ranking · higher is better</caption><thead><tr><th>Method<th>SRCC<th>Hit@5</thead><tbody>
+<tr><td>Largest area<td>0.392<td>47.4%
+<tr><td>Edge thirds<td>0.516<td>47.6%
+<tr><td>Visual only<td>0.479<td>18.6%
+<tr><td>Visual + geometry<td>0.604<td>45.2%</tbody></table></article>
+</div>
+<article><strong>03 &nbsp; / &nbsp; Processing order</strong><h2>131 of 498 crops changed.</h2>
+<p>Enhancing first changed the crop on 26.3% of FiveK test images. Mean box overlap (IoU) was 0.9685. This measures consistency, not aesthetic preference.</p>
+<p>These results come from offline PyTorch experiments. The interactive editor uses browser filters only.</p></article>
+</main>
+</body></html>
