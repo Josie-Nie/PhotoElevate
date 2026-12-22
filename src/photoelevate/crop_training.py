@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import math
+from time import perf_counter
 import numpy as np
 import torch
 from torch import nn
@@ -26,6 +27,7 @@ def signature(split):
 
 @torch.inference_mode()
 def extract(config):
+    print("EXTRACT ONLY |", torch.cuda.get_device_name(), "| batch", config["feature_batch"], flush=True)
     net = encoder().cuda()
     CACHE.mkdir(exist_ok=True, parents=True)
     for split in ("train", "val"):
@@ -39,15 +41,23 @@ def extract(config):
                             num_workers=0, pin_memory=True)
         x = torch.empty(len(ds), 512)
         offset = 0
+        start = perf_counter()
         for i, batch in enumerate(loader, 1):
             z = net(batch["image"].cuda(non_blocking=True))
             x[offset:offset+len(z)] = z.cpu()
             offset += len(z)
-            if i == 1 or i % 100 == 0:
-                print(split, offset, "/", len(ds), flush=True)
+            if i == 1 or i % 100 == 0 or offset == len(ds):
+                speed = offset / max(perf_counter() - start, 1e-6)
+                eta = (len(ds) - offset) / speed
+                free, capacity = torch.cuda.mem_get_info()
+                print(f"{split} {offset}/{len(ds)} ({offset/len(ds):.1%}) | "
+                      f"{speed:.1f} crops/s | split ETA {eta/60:.1f} min | "
+                      f"GPU used {(capacity-free)//2**20}/{capacity//2**20} MiB", flush=True)
         if offset != len(ds) or not torch.isfinite(x).all():
             raise ValueError("Incomplete features")
         atomic_save(dict(features=x, signature=signature(split)), dest)
+        print("Saved", dest, tuple(x.shape), flush=True)
+    print("Extraction complete: train and val. No training.", flush=True)
 
 
 def load_cache(split):
