@@ -120,6 +120,12 @@ edit.image.save("combined.png")
 
 Use enhance_first for the reverse order. The returned box refers to the oriented source image. Image weights and study photos are local. Study Practice and Study Summary do not record responses. Use Study Collect only for consenting participants.
 
-## Local web preview
+## Local GPU editor
 
-Run `.venv\Scripts\python.exe scripts\run_web.py` and open http://127.0.0.1:8000/ in Edge or Chrome. See the [PyCharm guide](docs/pycharm_web.md). No model or data downloads are required. The alpine example was generated for this interface. Browser filters and center crops demonstrate the controls.
+Run `.venv\Scripts\python.exe scripts\run_web.py` from the project root. Wait for the URL and open http://127.0.0.1:8000/ in Edge or Chrome. See the [PyCharm guide](docs/pycharm_web.md). CUDA is selected automatically with CPU fallback. The server binds to loopback only. It needs these local artifacts from the steps above, excluded from Git:
+
+- `checkpoints/backbones/resnet18-f37072fd.pth`
+- `checkpoints/cropping/geometry/best.pt`
+- `checkpoints/enhancement/fivek_l1_ssim/best.pt`
+
+Home compares the generated alpine example with the real enhancement output at 80% strength. Editor runs the crop ranker first and then the residual U-Net. Auto Optimize restores both defaults. RGB PNG exports omit metadata and transparency. Uploaded images stay in memory on this computer.

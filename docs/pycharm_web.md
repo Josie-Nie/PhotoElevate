@@ -1,11 +1,9 @@
-# PhotoElevate · Phase 8A
+# PhotoElevate · Phase 8B
 
-1. 在 PyCharm 用 File → Open 打开 E:\pycharm projects\final project。解释器选择项目的 .venv\Scripts\python.exe。
-2. 在右上角选择 PhotoElevate Web，点击绿色 Run。若未列出，打开 Run → Edit Configurations → + → Python。Name 填 PhotoElevate Web，Script path 选择 scripts\run_web.py，Working directory 选择项目根目录，Parameters 留空。点击 Apply → OK。
-3. 保持 Run 窗口运行，在 Edge 或 Chrome 打开 http://127.0.0.1:8000/ 。端口被占用时先停止自己之前启动的实例。也可以在项目根目录执行 .\.venv\Scripts\python.exe scripts\run_web.py 。
-4. 首页拖动分隔线。Try sample 使用生成的山湖示例，Upload photo 或拖放打开本机 PNG、JPEG、WebP。建议使用不超过 2500 万像素、单边 12000 像素以内的照片。
-5. Editor 中切换 Strength 和比例，Compare 左侧是原图，右侧是预览。Reset changes 关闭两项处理，Auto Optimize 恢复演示默认值。Export 保存处理后的 PNG。点击左上角标志返回首页。
-6. 文件仅在浏览器内存中处理，刷新前请导出。结束时点击 PyCharm 红色 Stop。
-
-演示只使用浏览器亮度与饱和度滤镜、固定比例居中裁剪。Auto 保留全图。首页 Before 是加暗降饱和的演示。未连接模型。
-
+1. PyCharm → File → Open，选择 E:\pycharm projects\final project。保留 .venv\Scripts\python.exe 解释器。
+2. 如果旧的 PhotoElevate Web 还在运行，先按红色 Stop。右上角选择 PhotoElevate Web，点击绿色 Run。若找不到配置，在 Run → Edit Configurations → + → Python 中新建。Script path 选 scripts\run_web.py，Working directory 选项目根目录，Parameters 留空。
+3. 等待控制台出现 PhotoElevate CUDA http://127.0.0.1:8000/ 。若出现 CPU，检查解释器和驱动。另开 Terminal 输入 nvidia-smi -l 1 查看显存和 GPU 利用率，Ctrl+C 结束监控。模型启动时加载一次，空闲时仍占用部分显存。
+4. 在 Edge 或 Chrome 打开 http://127.0.0.1:8000/ 。使用此 IP 地址，旧页面按 Ctrl+F5 刷新。首页展示增强前后对比，保持原构图。Try sample 或上传图片后，编辑器默认先自动构图再增强 80%。Auto Optimize 随时恢复这组设置。
+5. 关闭 Smart Cropping 可以只增强，关闭 AI Enhancement 可以只构图。Auto 自动选框，其余比例限定候选框。调整强度后稍停，等待 Processing locally… 变为设备、处理耗时和分辨率。耗时不含请求传输及 PNG 编码。Compare 左原右新，Export 导出处理后的 PNG。Reset changes 关闭两项处理。
+6. 上传仅发送到本机 Python 进程，不写入项目目录。支持 JPEG、PNG、WebP，最大 48 MiB、2500 万像素，每边 32 至 12000 像素。模型输出 RGB，不保留透明通道和 EXIF。刷新前请导出，结束时点击 Stop。
+7. 如果启动提示找不到权重，请检查 README 中列出的三个文件。端口 8000 已占用时，先停止旧的本项目实例。

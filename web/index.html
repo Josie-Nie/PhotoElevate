@@ -20,12 +20,12 @@
 <p>AI-powered enhancement and smart cropping.</p>
 <div class="cta"><button class="blue" id="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V2 M5 9l7-7 7 7 M3 14v7h18v-7"/></svg>Upload photo</button><button id="sample">Try sample →</button></div>
 <div class="hero">
-<img src="alpine.png" alt="Hiker overlooking an alpine lake at sunset">
+<img src="sample.png" alt="Hiker overlooking an alpine lake at sunset">
 <img src="alpine.png" alt="" class="before">
 <b>Before</b><b>After</b><i></i>
 <input id="split" type="range" aria-label="Before and after divider" value="43">
 </div>
-<footer>Illustrative preview · Browser filters and center cropping only. AI models are offline.</footer>
+<footer>Residual U-Net · 80% enhancement · Original framing</footer>
 </main>
 <main id="editor" hidden>
 <section class="stage">
@@ -38,17 +38,17 @@
 <aside>
 <h2>Adjustments <button id="undo" aria-label="Reset changes">↶</button></h2>
 <button id="optimize" class="blue">✧ &nbsp; Auto Optimize</button>
-<small>Demo only · Local filters and center crop. AI is offline.</small>
+<small id="status" role="status">Loading photo…</small>
 <section>
 <label>AI Enhancement<input id="light" type="checkbox" role="switch"></label>
-<small>Preview brightness and color adjustments.</small>
+<small>Adjust light and color with a residual U-Net.</small>
 <div class="strength">Strength <output id="amount"></output></div>
 <input type="range" id="power" aria-label="Strength">
 <div id="presets"><button>Subtle</button><button>Balanced</button><button>Full</button></div>
 </section>
 <section>
 <label>Smart Cropping<input id="crop" type="checkbox" role="switch"></label>
-<small>Auto keeps the original frame in this demo.</small>
+<small>Rank compositions by content and geometry.</small>
 <p>Aspect ratio</p>
 <div id="ratios"><button>Auto</button><button>1:1</button><button>4:5</button><button>3:2</button><button>4:3</button><button>16:9</button><button>9:16</button></div>
 </section>

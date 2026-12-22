@@ -15,9 +15,9 @@ function route() {
   document.body.classList.toggle("dark", page === "editor");
   document.title = "PhotoElevate · " + page[0].toUpperCase() + page.slice(1);
   window.scrollTo(0, 0);
+  if (page === "editor" && !source) load(null, false);
 }
 window.onhashchange = route;
-route();
 $("split").oninput = e => e.target.parentElement.style.setProperty("--split", e.target.value + "%");
 
 function select(group, value) {
@@ -40,22 +40,52 @@ $("plus").onclick = () => scale(zoom + .25);
 $("fit").onclick = () => scale(1);
 for (const button of $("modes").children) button.onclick = () => mode(button.textContent);
 
-// Only browser-native filters and centered aspect ratios in the preview.
-function render() {
+let inputBlob, revision = 0, timer, running = false, pending;
+const statusLine = $("status");
+
+function display(image, message) {
+  edited.width = image.width;
+  edited.height = image.height;
+  edited.getContext("2d").drawImage(image, 0, 0);
+  statusLine.textContent = message + " · " + edited.width + " × " + edited.height;
+  $("export").disabled = false;
+  mode("Edited");
+}
+
+// Keep only the most recent queued adjustment while the GPU is busy.
+async function processNext() {
+  if (running || !pending) return;
+  const {id, params, blob} = pending;
+  pending = null;
+  running = true;
+  try {
+    const response = await fetch("/edit?" + params, {
+      method: "POST", body: blob, headers: {"X-PhotoElevate": "1"}
+    });
+    if (!response.ok) throw Error(response.status === 403 ? "Open http://127.0.0.1:8000/" :
+      response.status === 404 ? "Restart PhotoElevate Web." : (await response.text()).slice(0,100));
+    const result = await createImageBitmap(await response.blob());
+    if (id === revision) {
+      display(result, response.headers.get("X-Device") + " · " +
+        response.headers.get("X-Time-Ms") + " ms");
+    }
+    result.close();
+  } catch (error) {
+    if (id === revision) {
+      statusLine.textContent = error.message + " Try Auto Optimize again.";
+      mode("Original");
+    }
+  } finally {
+    running = false;
+    processNext();
+  }
+}
+
+function render(delay = 0) {
   if (!source) return;
-  const w = original.width, h = original.height;
-  const [a,b] = ratio.split(":").map(Number);
-  const r = crop.checked && b ? a/b : w/h;
-  const width = Math.max(1, Math.round(Math.min(w, h*r)));
-  const height = Math.max(1, Math.round(Math.min(h, w/r)));
-  edited.width = width;
-  edited.height = height;
-  const ctx = edited.getContext("2d");
-  const v = light.checked ? power.value/100 : 0;
-  const filter = "brightness(" + (1+.09*v) + ") saturate(" + (1+.24*v) + ")";
-  if (v) ctx.filter = filter;
-  ctx.drawImage(original, Math.floor((w-width)/2), Math.floor((h-height)/2),
-    width, height, 0, 0, width, height);
+  const id = ++revision;
+  clearTimeout(timer);
+  pending = null;
   $("amount").value = power.value + "%";
   power.disabled = !light.checked;
   for (const btn of $("presets").children) btn.disabled = !light.checked;
@@ -63,8 +93,22 @@ function render() {
   const preset = $("presets").children[strengths.indexOf(Number(power.value))];
   select("presets", preset?.textContent);
   select("ratios", ratio);
-  mode("Edited");
+  if (!crop.checked && (!light.checked || !Number(power.value))) {
+    display(original, "Original");
+    return;
+  }
+  const params = new URLSearchParams({
+    crop: crop.checked ? ratio.toLowerCase() : "off",
+    light: light.checked ? "1" : "0", strength: power.value
+  });
+  $("export").disabled = true;
+  statusLine.textContent = "Processing locally…";
+  timer = setTimeout(() => {
+    pending = {id, params, blob: inputBlob};
+    processNext();
+  }, delay);
 }
+
 function defaults(enabled) {
   light.checked = crop.checked = enabled;
   power.value = 80;
@@ -74,12 +118,8 @@ function defaults(enabled) {
 }
 $("reset").onclick = $("undo").onclick = () => defaults(false);
 $("optimize").onclick = () => defaults(true);
-light.onchange = crop.onchange = render;
-let frame;
-power.oninput = () => {
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(render);
-};
+light.onchange = crop.onchange = () => render();
+power.oninput = () => render(300);
 Array.from($("presets").children).forEach((button,i) => {
   button.onclick = () => { power.value = strengths[i]; render(); };
 });
@@ -89,28 +129,30 @@ for (const button of $("ratios").children)
 async function load(file, openEditor = true) {
   if (file && !["image/png","image/jpeg","image/webp"].includes(file.type))
     return alert("Choose a PNG, JPEG or WebP photo.");
+  if (file && file.size > 48*1024*1024) return alert("Choose a file under 48 MiB.");
   const ticket = ++request;
-  const url = file ? URL.createObjectURL(file) : "alpine.png";
+  let image;
   try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
+    const blob = file || await (await fetch("/alpine.png")).blob();
+    image = await createImageBitmap(blob);
     if (ticket !== request) return;
-    const w = image.naturalWidth, h = image.naturalHeight;
-    if (w*h > 25000000 || Math.max(w,h) > 12000)
-      return alert("Preview limit: 25 MP and 12,000 pixels per side.");
+    const w = image.width, h = image.height;
+    if (w*h > 25000000 || Math.max(w,h) > 12000 || Math.min(w,h) < 32)
+      return alert("Use 32–12,000 pixels per side and up to 25 MP.");
+    inputBlob = blob;
     original.width = w;
     original.height = h;
     original.getContext("2d").drawImage(image, 0, 0);
     source = file?.name || "alpine.png";
     $("filename").textContent = source;
     $("filename").title = w + " × " + h;
+    display(original, "Original");
     defaults(true);
     if (openEditor) location.hash = "/editor";
   } catch {
     alert("Could not open this image. Try another file.");
   } finally {
-    if (file) URL.revokeObjectURL(url);
+    image?.close();
   }
 }
 $("sample").onclick = () => load(null);
@@ -127,12 +169,13 @@ window.ondrop = e => {
 $("export").onclick = () => {
   if (!source) return;
   const link = document.createElement("a");
-  link.download = source.replace(/\.[^.]+$/, "") + "-preview.png";
+  link.download = source.replace(/\.[^.]+$/, "") + "-PhotoElevate.png";
   edited.toBlob(blob => {
-    if (!blob) return alert("Could not export this preview.");
+    if (!blob) return alert("Could not export this image.");
     link.href = URL.createObjectURL(blob);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   });
 };
-load(null, false);
+$("export").disabled = true;
+route();
