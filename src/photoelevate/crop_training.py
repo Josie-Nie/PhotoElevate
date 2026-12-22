@@ -103,6 +103,7 @@ def fit(cfg, resume):
     if folder.exists() and not resume:
         raise FileExistsError(f"Run already exists: {folder}")
     cfg = dict(ft_train=signature("train"), ft_val=signature("val"), **cfg)
+    print("Training", cfg["variant"], "|", torch.cuda.get_device_name(), "| loading cached features", flush=True)
     x, geo, y, train_groups = load_cache("train")
     vx, vg, vy, val_groups = load_cache("val")
     if train_groups.keys() & val_groups.keys():
@@ -123,7 +124,9 @@ def fit(cfg, resume):
         torch.manual_seed(cfg["seed"]+epoch)
         head.train()
         total = torch.zeros((), device="cuda")
-        for idx in torch.randperm(len(x), device="cuda").split(cfg["batch"]):
+        batches = torch.randperm(len(x), device="cuda").split(cfg["batch"])
+        start = perf_counter()
+        for step, idx in enumerate(batches, 1):
             opt.zero_grad(set_to_none=True)
             loss = objective(head(x[idx], geo[idx]), y[idx])
             if not torch.isfinite(loss):
@@ -131,6 +134,10 @@ def fit(cfg, resume):
             loss.backward()
             opt.step()
             total += loss.detach()*len(idx)
+            if step == 1 or step % 200 == 0 or step == len(batches):
+                mean_loss = total.item()/min(step*cfg["batch"], len(x))
+                print(f"Epoch {epoch}/{cfg['epochs']} | Batch {step}/{len(batches)} | "
+                      f"avg loss {mean_loss:.5f} | {perf_counter()-start:.1f}s", flush=True)
         head.eval()
         with torch.inference_mode():
             pred = head(vx, vg).cpu().numpy()
@@ -150,3 +157,4 @@ def fit(cfg, resume):
             writer.writeheader()
             writer.writerows(history)
         print(row, "new best" if best else "", flush=True)
+    print("Training complete |", folder, flush=True)
