@@ -122,4 +122,4 @@ Use enhance_first for the reverse order. The returned box refers to the oriented
 
 ## Local web preview
 
-Run `.venv\Scripts\python.exe scripts\run_web.py` and open http://127.0.0.1:8000/ in Edge or Chrome. See the [PyCharm guide](docs/pycharm_web.md). No model or data downloads are required. The alpine example was generated for this interface. Browser filters and center crops demonstrate the controls. Only the Technology page reports offline model results.
+Run `.venv\Scripts\python.exe scripts\run_web.py` and open http://127.0.0.1:8000/ in Edge or Chrome. See the [PyCharm guide](docs/pycharm_web.md). No model or data downloads are required. The alpine example was generated for this interface. Browser filters and center crops demonstrate the controls.

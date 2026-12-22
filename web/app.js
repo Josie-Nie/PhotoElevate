@@ -6,8 +6,7 @@ const strengths = [40, 80, 100];
 let ratio = "Auto", zoom = 1, source, request = 0;
 
 function route() {
-  const page = ["editor", "technology"].includes(location.hash.slice(2))
-    ? location.hash.slice(2) : "home";
+  const page = location.hash === "#/editor" ? "editor" : "home";
   document.querySelectorAll("main").forEach(el => el.hidden = el.id !== page);
   document.querySelectorAll("nav a").forEach(a => {
     if (a.hash === "#/" + page) a.setAttribute("aria-current", "page");

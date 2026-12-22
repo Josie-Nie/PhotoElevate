@@ -6,7 +6,7 @@ a,button{color:inherit;text-decoration:none;font:inherit;font-weight:600;cursor:
 button{background:none;border:none;border-radius:8px;padding:10px 16px}
 button:hover{background:#80889225}
 button:disabled{opacity:.45;cursor:default}
-a:hover,nav [aria-current],strong,article tr:last-child td,#technology>a,footer a,#sample{color:var(--blue)}
+a:hover,nav [aria-current],#sample{color:var(--blue)}
 .blue,[aria-pressed=true]{background:var(--blue);color:white}
 .blue:hover,[aria-pressed=true]:hover{background:#074ad1}
 header,.brand,nav,.actions,.cta,.tools,.tools div,#upload,h2,label,.strength{display:flex;align-items:center}
@@ -68,18 +68,8 @@ small{display:block;color:#b9bdc7;margin-top:8px;line-height:1.35}
 aside button{padding:.68em .1em}
 #ratios button,#reset,#replace{border:1px solid #747984}
 #ratios [aria-pressed=true]{background:#0e2854;border-color:#288aff;box-shadow:inset 0 0 0 1px #288aff}
-#technology{width:min(1120px,92%);margin:5vw auto}
-#technology h1{margin-top:22px}
-#technology p,caption{line-height:1.55;color:#575f6c}
-#technology>p{max-width:750px;font-size:21px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-article{background:#f5f7fb;border-radius:22px;padding:clamp(18px,2.4vw,40px);margin-top:24px}
-article h2{font-size:30px;margin:16px 0}
-table{width:100%;text-align:right;border-collapse:collapse}
-caption,td:first-child,th:first-child{text-align:left}
-td,th,caption{padding:10px 0;border-bottom:1px solid #dce1ea}
 @media(max-width:840px){
-#editor,.cards{display:block}
+#editor{display:block}
 .stage{height:57dvh;padding:16px}
 aside{padding:18px}
 aside section{padding:22px 0;margin:18px 0}
@@ -100,5 +90,4 @@ nav{width:100%;justify-content:space-evenly}
 h1{font-size:11vw}
 #home p{font-size:17px}
 .hero i:after{font-size:24px;line-height:40px;width:40px}
-table{font-size:14px}
 }
