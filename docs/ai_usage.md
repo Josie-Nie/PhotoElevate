@@ -27,3 +27,7 @@ Codex implemented the model, training loop and synthetic checks. The no-argument
 ## Phase 5C
 
 Codex verified split hashes and validation-selected checkpoints, implemented inference and paired analysis, and fixed a missing import during gallery export. Inspect a2123 and a4832 personally before discussing perceptual quality.
+
+## Phase 6A
+
+Codex separated synthetic checks, frozen feature extraction and optimization. Tests checked equal weighting of unequal candidate groups, cached geometry, checkpoint serialization and safe defaults. Real feature caching and optimizer updates remain untested.

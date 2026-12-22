@@ -25,3 +25,7 @@ Run outputs in results/baselines include summary.json and both metrics PNGs. Bri
 ## Phase 5A protocol (untrained)
 
 Use 32/64/128/256 channels, three skip connections and a zero-initialized RGB correction. Compare L1 with L1 + 0.2 (1 − SSIM), seed 5910, AdamW at 0.0001 and 0.01 weight decay. Plan 15 epochs at batch 8 with paired 256-pixel crops and mixed precision. Use native validation pairs at batch 1 and the Phase 4 RGB metrics after rounding predictions to uint8. Save the best mean validation PSNR. No test data enters the trainer. Runtime, gradient stability and training memory remain unmeasured.
+
+## GAIC head comparison (planned)
+
+A frozen ImageNet ResNet18 encodes each 224-pixel candidate into 512 pooled features. Compare those with the same features plus normalized left, top, width, height and area. Standardize inputs using training rows only. Predict MOS as 3 plus the regression output. Both heads use 128 hidden units, ReLU, dropout 0.2 and Smooth L1 (beta 0.5). Seed 5910, AdamW, 15 epochs. MAE weights candidates equally. Rank metrics weight source photos equally and follow Phase 4 ties. Log undefined correlations separately. Select by validation selected MOS then SRCC. Neither variant uses held-out test data during development.

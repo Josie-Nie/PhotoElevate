@@ -81,3 +81,7 @@ result = enhancer.enhance(pil_image, strength=0.8)
 ```
 
 Run scripts/evaluate_fivek.py to reproduce the metrics and scripts/report_fivek.py to generate charts and results/fivek_test/index.html locally. Both require local weights, split manifests and data. Chart generation uses Windows Arial and the original validation CSV histories. The timing chart describes this machine. Photo galleries are excluded from Git.
+
+## Smart cropping
+
+See [PyCharm instructions](docs/pycharm_cropping.md). Fetch the [official ResNet18 weights](https://download.pytorch.org/models/resnet18-f37072fd.pth) via scripts/download_resnet18.py on fresh checkouts. Run scripts/train_cropping.py with no flags to check both heads using synthetic inputs. The pretrained backbone is local and excluded from Git.
