@@ -9,6 +9,7 @@ from .inference import Enhancer
 class Edit:
     image: Image.Image
     box: tuple
+    note: str = ""
 
 
 class PhotoElevate:
@@ -23,6 +24,7 @@ class PhotoElevate:
         if not 0 <= strength <= 1:
             raise ValueError("Strength must be in [0,1]")
         rgb = ImageOps.exif_transpose(image).convert("RGB")
+        note = ""
         box = (0, 0, *rgb.size)
         if enhancement and order == "enhance_first":
             rgb = self.enhancer.enhance(rgb, strength)
@@ -30,11 +32,12 @@ class PhotoElevate:
             options = {} if crop_style == "legacy" else dict(style=crop_style, protect=protect)
             rec = self.cropper.recommend(rgb, aspect_ratio, **options)
             rgb, box = rec.image, rec.box
+            note = getattr(rec, "note", "")
         if enhancement and order == "crop_first":
             if min(rgb.size) < 8 and strength:
                 raise ValueError("Crop too small for enhancement")
             rgb = self.enhancer.enhance(rgb, strength)
-        return Edit(rgb, box)
+        return Edit(rgb, box, note)
 
 
 def area(box):

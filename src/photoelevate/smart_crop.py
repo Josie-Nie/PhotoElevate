@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 from .crop_score import CandidateScorer
 from .protection import expanded, coverage, adjust
 
-RATIOS = {"1:1": (1,1), "4:5": (4,5), "16:9": (16,9), "3:2": (3,2), "4:3": (4,3), "9:16": (9,16)}
+RATIOS = {"3:4": (3,4), "1:1": (1,1), "4:5": (4,5), "16:9": (16,9), "3:2": (3,2), "4:3": (4,3), "9:16": (9,16)}
 
 
 def candidates(size, aspect_ratio="auto"):
@@ -41,10 +41,12 @@ class Recommendation:
     box: tuple
     score: float | None
     count: int
+    note: str = ""
 
 
 class SmartCropper:
     def __init__(self, variant="geometry", device=None):
+        self.detector = None
         self.variant = variant
         self.scorer = CandidateScorer((variant,), device)
 
@@ -52,6 +54,21 @@ class SmartCropper:
         image = ImageOps.exif_transpose(image).convert("RGB")
         if aspect_ratio == "original":
             return Recommendation(image,(0,0,*image.size),None,1)
+        if style == "recompose":
+            from .detection import Detector
+            from .recompose import select
+            if self.detector is None:
+                self.detector = Detector(self.scorer.device)
+            objects = self.detector(image)
+            choice = select(image, objects, aspect_ratio, RATIOS, protect, self.scorer, self.variant)
+            if choice is not None:
+                box,score,count = choice
+                return Recommendation(image.crop(box),box,score,count,"AI Recompose")
+            if objects:
+                return Recommendation(image,(0,0,*image.size),None,0,"No safe crop for this ratio")
+            result = self.recommend(image,aspect_ratio,"conservative",protect)
+            result.note = "No subject detected - Smart Crop"
+            return result
         boxes = candidates(image.size, aspect_ratio)
         if style != "legacy":
             boxes = expanded(image.size, aspect_ratio, boxes)
