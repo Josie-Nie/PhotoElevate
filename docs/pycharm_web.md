@@ -42,3 +42,11 @@ Original 保留当前编辑结果的原始分辨率。Enhanced 在裁剪和色�
 3. 等处理完成后，在 Aspect ratio 下点 Adjust Crop。拖框内移动，拖四角缩放。选中框后方向键每次移动 1 个原图像素，Shift + 方向键每次移动 10 个。Grid 切换九宫格。Lock ratio 锁定当前框比例，原来选择固定比例时默认开启。
 4. AI crop 恢复之前的推荐框。Full frame 选中全图并解除锁定。Cancel 或 Esc 放弃本次调整。Apply Crop 应用后仍可调整增强和清晰度。再次更改自动构图选项或比例会重新计算构图并清除手动框。
 5. Export 保存当前处理后的 PNG，滑块、网格和遮罩不会导出。
+
+## Phase 8C-3 · 自适应修图
+
+1. 在 PyCharm 中停止原 PhotoElevate Web，再点击绿色 Run。等控制台显示网址，打开 http://127.0.0.1:8000/ 并按 Ctrl+F5。
+2. 上传一张照片，先关闭 Smart Cropping，Image Clarity 选择 Original。打开 AI Enhancement，选择 Balanced (80%)。点 Compare 并左右拖动白线。
+3. Subtle (40%) 调整更轻，Full (100%) 最强。0% 或关闭 AI Enhancement 可停用模型和自适应处理。独立的裁剪与 Image Clarity 开关不受影响。
+4. 选择构图和清晰度后导出。Enhanced 会接管细节锐化，避免重复锐化。
+5. 无需重新训练或重新验证。如需复现实验，右键 scripts/validate_adaptive.py → Run，使用项目 .venv 和本地 FiveK 验证图像。结果在 results/adaptive_val。
