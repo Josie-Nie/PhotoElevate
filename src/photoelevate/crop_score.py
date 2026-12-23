@@ -1,5 +1,8 @@
 """Native RGB crop preprocessing and batched scoring for evaluation and the editor."""
 from time import perf_counter
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from contextlib import nullcontext
 import numpy as np
 import torch
 from torchvision.transforms import functional as F
@@ -19,8 +22,15 @@ def geometry(boxes, size):
     return torch.tensor(np.column_stack((x/w, y/h, dx, dy, dx*dy)), dtype=torch.float32)
 
 
+def resize_crop(image, box):
+    return F.resize(image.crop(tuple(box)), [224, 224])
+
+
 def tensor(image, box):
-    cropped = F.resize(image.crop(tuple(box)), [224, 224])
+    return normalize(resize_crop(image,box))
+
+
+def normalize(cropped):
     return F.normalize(F.to_tensor(cropped), [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 
 
@@ -41,9 +51,18 @@ class CandidateScorer:
         start = perf_counter()
         geo = geometry(boxes, image.size).to(self.device)
         chunks = []
-        for i in range(0, len(boxes), self.batch):
-            inputs = torch.stack([tensor(image, box) for box in boxes[i:i+self.batch]])
-            chunks.append(self.encoder(inputs.to(self.device)))
+        # Parallelize independent PIL resizes. Keep model operations on this thread.
+        parallel = self.device.type=="cuda" and 500000 <= image.width*image.height <= 4_000_000
+        workers = ThreadPoolExecutor(max_workers=3) if parallel else nullcontext()
+        with workers as pool:
+            for i in range(0, len(boxes), self.batch):
+                batch = boxes[i:i+self.batch]
+                if pool:
+                    crops = pool.map(partial(resize_crop,image), batch)
+                    inputs = torch.stack([normalize(crop) for crop in crops])
+                else:
+                    inputs = torch.stack([tensor(image, box) for box in batch])
+                chunks.append(self.encoder(inputs.to(self.device)))
         features = torch.cat(chunks)
         if self.device.type == "cuda":
             torch.cuda.synchronize(self.device)

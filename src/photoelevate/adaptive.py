@@ -74,28 +74,31 @@ def finish(image, strength=.8, *, detail=True, look="natural"):
         y8 = luminance(patch)
         y = y8.astype(np.float32)
         base = cv2.GaussianBlur(y,(2*radius+1,)*2,sigma)
-        mask = np.clip(y/40,0,1)*np.clip((245-y)/55,0,1)
         local = contrast*18*np.tanh((y-base)/18)
         if detail:
             smooth = cv2.GaussianBlur(y,(7,7),1.1)
             spread = cv2.blur(np.abs(y-smooth),(5,5))
             edge = np.abs(smooth-cv2.GaussianBlur(smooth,(9,9),2))
             local += .45*np.clip((edge-.5*spread)/5,0,1)*np.clip(y-smooth,-8,8)
+        # Discard the blur halo before doing the remaining per-pixel work.
+        rows = slice(start-top,end-top)
+        patch, y8, y, local = patch[rows], y8[rows], y[rows], local[rows]
+        mask = np.clip(y/40,0,1)*np.clip((245-y)/55,0,1)
         delta = curve[y8] + mask*local
         # Increase muted chroma more than vivid colors. Taper near the RGB limits.
-        brightest = patch.max(axis=2).astype(np.float32)
-        darkest = patch.min(axis=2).astype(np.float32)
+        channels = cv2.split(patch)
+        brightest = np.maximum(np.maximum(channels[0],channels[1]),channels[2]).astype(np.float32)
+        darkest = np.minimum(np.minimum(channels[0],channels[1]),channels[2]).astype(np.float32)
         vibrance = .24*mask*np.clip(1-(brightest-darkest)/165,0,1)
         tint = (0,0,0)
         if look != "natural":
             delta,vibrance,tint = grade(look,y,mask,local,delta,vibrance,brightest-darkest)
         gain = strength*np.clip(1.5*strength,.35,1)
-        rows = slice(start-top,end-top)
         for c in range(3):
-            src = patch[:,:,c].astype(np.float32)
+            src = channels[c].astype(np.float32)
             change = gain*(delta + vibrance*(src-y) + tint[c])
             # Retain at least one code value of headroom even after rounding.
             change = np.clip(change, np.maximum(-.55*src, np.minimum(0,1-src)),
                              np.minimum(.55*(255-src), np.maximum(0,254-src)))
-            output[start:end,:,c] = np.rint((src+change)[rows]).astype(np.uint8)
+            output[start:end,:,c] = np.rint(src+change).astype(np.uint8)
     return Image.fromarray(output)

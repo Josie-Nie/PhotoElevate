@@ -197,14 +197,18 @@ async function processNext() {
   const {id, params, blob} = pending;
   pending = null;
   running = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120000);
   try {
     const response = await fetch("/edit?" + params, {
-      method: "POST", body: blob, headers: {"X-PhotoElevate": "1",
+      method: "POST", signal: controller.signal, body: blob, headers: {"X-PhotoElevate": "1",
         ...(manual ? {"X-Manual-Crop":manual.join(",")} : {})}
     });
     if (!response.ok) throw Error(response.status === 403 ? "Open http://127.0.0.1:8000/" :
       response.status === 404 ? "Restart PhotoElevate Web." : (await response.text()).slice(0,100));
-    const result = await createImageBitmap(await response.blob());
+    const output = await response.blob();
+    if (id !== revision) return;
+    const result = await createImageBitmap(output);
     if (id === revision) {
       const [x,y,r,b] = response.headers.get("X-Crop").split(",").map(Number);
       const w = r-x, h = b-y;
@@ -228,10 +232,15 @@ async function processNext() {
     if (id === revision) {
       $("decision").textContent = "";
       $("clarityInfo").textContent = "Processing failed.";
-      statusLine.textContent = error.message + " Try Auto Optimize again.";
+      statusLine.textContent = error.name === "AbortError"
+        ? "Processing timed out. Try a smaller photo."
+        : error instanceof TypeError
+          ? "Cannot reach PhotoElevate. Check the PyCharm server and retry."
+          : error.message;
       mode("Original");
     }
   } finally {
+    clearTimeout(timeout);
     running = false;
     processNext();
   }
@@ -345,6 +354,7 @@ async function load(file, openEditor = true) {
     defaults(true);
     if (openEditor) location.hash = "/editor";
   } catch {
+    if (ticket !== request) return;
     alert("Could not open this image. Try another file.");
   } finally {
     image?.close();

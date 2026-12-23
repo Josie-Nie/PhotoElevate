@@ -57,3 +57,9 @@ Original 保留当前编辑结果的原始分辨率。Enhanced 在裁剪和色�
 2. 点击 Upload photo 或 Try sample，打开 AI Enhancement，在 Photo style 中切换 Natural、Vivid、Cinematic、Portrait、Landscape、Night。默认 Natural 保留上一版效果。
 3. 建议先关闭 Smart Cropping，选择 Original 清晰度和 Balanced 80%。在 Compare 中滑动对比原图和当前风格。Strength 同时控制模型增强与风格。关闭 AI Enhancement 或设为 0% 将停用调色。更换图片或 Reset changes 恢复 Natural。
 4. 使用 Export 保存当前效果。需要同图六种风格并排时，可右键 scripts/preview_styles.py → Run，默认示例在 results/styles/alpine-80.png。也可在该脚本的 Run Configuration 的 Parameters 填带双引号的原始照片路径。结果按文件名写入 results/styles，不覆盖原图。
+
+## Phase 8C-5 · 性能验证
+
+停止旧的 PhotoElevate Web 后重新 Run，等控制台显示 CUDA 和网址。打开 http://127.0.0.1:8000/ 后按 Ctrl+F5。选择同一张图片，保持构图设置，连续切换风格、强度或清晰度。网页显示的是处理时间，不含完整传输与编码耗时。
+
+可选复测时停止网站，右键 scripts/benchmark_web.py → Run。四轮结束后打开 results/web_bench/local.csv。右键 scripts/check_web_quality.py → Run 可复测 CUDA 各模块和真实验证图。运行期间可在 Terminal 输入 nvidia-smi -l 1，按 Ctrl+C 停止监控。该命令显示整卡占用，与 PyTorch 分配量口径不同。

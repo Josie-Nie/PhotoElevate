@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 import sys
+import hashlib
 from threading import Lock
 from time import perf_counter
 import traceback
@@ -30,6 +31,8 @@ LOCK = Lock()
 
 def settings(query):
     params = parse_qs(query, strict_parsing=True, max_num_fields=7, keep_blank_values=True)
+    if any(len(values)!=1 for values in params.values()):
+        raise ValueError("Repeated option")
     look = params.pop("look", ["natural"])
     if len(look)!=1 or look[0] not in LOOKS:
         raise ValueError("Invalid photo style")
@@ -76,6 +79,23 @@ def manual_box(raw, size):
     return x,y,r,b
 
 
+def edit(server, data, image, options):
+    """Called under LOCK. Retain only the last crop coordinates, never the photo."""
+    if not options["smart_crop"]:
+        return server.models.process(image, **options)
+    key = (hashlib.sha256(data).digest(), options["aspect_ratio"],
+           options["crop_style"], options["protect"])
+    cached = getattr(server, "crop_cache", None)
+    if cached and cached[0] == key:
+        _,box,note = cached
+        result = server.models.process(image.crop(box), **dict(options, smart_crop=False))
+        result.box, result.note = box,note
+        return result
+    result = server.models.process(image, **options)
+    server.crop_cache = key,result.box,result.note
+    return result
+
+
 class Editor(BaseHTTPRequestHandler):
     timeout = 60
 
@@ -88,8 +108,8 @@ class Editor(BaseHTTPRequestHandler):
                          "connect-src 'self'; frame-ancestors 'none'")
         for name, value in headers.items():
             self.send_header(name, str(value))
-        self.end_headers()
         try:
+            self.end_headers()
             self.wfile.write(data)
         except ConnectionError:
             pass
@@ -121,7 +141,10 @@ class Editor(BaseHTTPRequestHandler):
             return self.reply(b"Editor busy. Try again.", "text/plain", 503)
         try:
             try:
-                image = decode(self.rfile.read(size))
+                data = self.rfile.read(size)
+                if len(data)!=size:
+                    raise ValueError("Incomplete photo")
+                image = decode(data)
             except (OSError, ValueError, Image.DecompressionBombError, SyntaxError):
                 return self.reply(b"Use a valid 32 px to 25 MP JPEG, PNG or WebP.", "text/plain", 400)
             start = perf_counter()
@@ -135,7 +158,7 @@ class Editor(BaseHTTPRequestHandler):
                     return self.reply(b"Invalid crop bounds.", "text/plain", 400)
                 options["smart_crop"] = False
                 image = image.crop(box)
-            result = self.server.models.process(image, **options)
+            result = edit(self.server,data,image,options)
             if manual is not None:
                 result.box = box
                 result.note = "Manual crop"
@@ -150,8 +173,12 @@ class Editor(BaseHTTPRequestHandler):
             self.reply(png(result.image), "image/png", **{
                 "X-Device": device, "X-Time-Ms": elapsed,
                 "X-Decision": result.note, "X-Crop": ",".join(map(str, result.box))})
+        except (TimeoutError, ConnectionError):
+            return
+        except MemoryError:
+            self.reply(b"Not enough memory. Try a smaller photo.", "text/plain", 503)
         except FileNotFoundError:
-            self.reply(b"Run scripts/download_detector.py in PyCharm first.", "text/plain", 503)
+            self.reply(b"AI Recompose needs scripts/download_detector.py. Try Smart Crop.", "text/plain", 503)
         except torch.cuda.OutOfMemoryError:
             torch.cuda.empty_cache()
             self.reply(b"GPU memory full. Try a smaller photo.", "text/plain", 503)

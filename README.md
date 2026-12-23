@@ -147,3 +147,7 @@ Run `.venv\Scripts\python.exe scripts\validate_adaptive.py` with local FiveK val
 ### Photo styles
 
 AI Enhancement → Photo style selects Natural (unchanged default), Vivid, Cinematic, Portrait, Landscape or Night. All six use the same frozen U-Net with strength-controlled global and local image adjustments. Portrait applies a global grade without facial detection. Night adjusts shadows and bright areas without reconstructing clipped details. Run `.venv\Scripts\python.exe scripts\preview_styles.py` to reproduce the [80% comparison](results/styles/alpine-80.png). An optional input path selects another image.
+
+### Performance and stability
+
+See the [benchmark protocol and limitations](docs/web_benchmark.md) and [latency comparison](results/web_bench/latency.png). Use scripts/benchmark_web.py for a separate local CUDA run. The server serializes inference and reuses the last crop coordinates when only color or clarity changes.
