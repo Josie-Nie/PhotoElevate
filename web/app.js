@@ -66,12 +66,18 @@ async function processNext() {
       response.status === 404 ? "Restart PhotoElevate Web." : (await response.text()).slice(0,100));
     const result = await createImageBitmap(await response.blob());
     if (id === revision) {
+      if (crop.checked) {
+        const percent = Math.round(100*result.width*result.height/(original.width*original.height));
+        $("decision").textContent = result.width === original.width && result.height === original.height
+          ? "Original frame kept" : percent + "% of original area retained";
+      }
       display(result, response.headers.get("X-Device") + " · " +
         response.headers.get("X-Time-Ms") + " ms");
     }
     result.close();
   } catch (error) {
     if (id === revision) {
+      $("decision").textContent = "";
       statusLine.textContent = error.message + " Try Auto Optimize again.";
       mode("Original");
     }
@@ -87,6 +93,8 @@ function render(delay = 0) {
   clearTimeout(timer);
   pending = null;
   $("amount").value = power.value + "%";
+  $("style").disabled = $("protect").disabled = !crop.checked;
+  $("decision").textContent = crop.checked ? "Evaluating composition…" : "Cropping off";
   power.disabled = !light.checked;
   for (const btn of $("presets").children) btn.disabled = !light.checked;
   for (const btn of $("ratios").children) btn.disabled = !crop.checked;
@@ -99,6 +107,7 @@ function render(delay = 0) {
   }
   const params = new URLSearchParams({
     crop: crop.checked ? ratio.toLowerCase() : "off",
+    style: $("style").value, protect: $("protect").checked ? "1" : "0",
     light: light.checked ? "1" : "0", strength: power.value
   });
   $("export").disabled = true;
@@ -113,12 +122,14 @@ function defaults(enabled) {
   light.checked = crop.checked = enabled;
   power.value = 80;
   ratio = "Auto";
+  $("style").value = "conservative";
+  $("protect").checked = true;
   scale(1);
   render();
 }
 $("reset").onclick = $("undo").onclick = () => defaults(false);
 $("optimize").onclick = () => defaults(true);
-light.onchange = crop.onchange = () => render();
+light.onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => render();
 power.oninput = () => render(300);
 Array.from($("presets").children).forEach((button,i) => {
   button.onclick = () => { power.value = strengths[i]; render(); };

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.photoelevate.pipeline import PhotoElevate
 from src.photoelevate.smart_crop import RATIOS
+from src.photoelevate.protection import STYLES
 
 WEB = ROOT / "web"
 FILES = {"/": ("index.html", "text/html; charset=utf-8"),
@@ -26,7 +27,11 @@ LOCK = Lock()
 
 
 def settings(query):
-    params = parse_qs(query, strict_parsing=True, max_num_fields=3)
+    params = parse_qs(query, strict_parsing=True, max_num_fields=5)
+    style = params.pop("style", ["conservative"])[0]
+    protect = params.pop("protect", ["1"])[0]
+    if style not in STYLES or protect not in ("0", "1"):
+        raise ValueError("Invalid crop policy")
     if set(params) != {"crop", "light", "strength"}:
         raise ValueError("Missing settings")
     ratio, light, strength = (params[k][0] for k in ("crop", "light", "strength"))
@@ -36,7 +41,8 @@ def settings(query):
     if not 0 <= value <= 100:
         raise ValueError("Invalid strength")
     return dict(smart_crop=ratio != "off", aspect_ratio=ratio if ratio != "off" else "auto",
-                enhancement=light == "1", strength=value / 100)
+                enhancement=light == "1", strength=value / 100,
+                crop_style=style, protect=protect=="1")
 
 
 def decode(data):

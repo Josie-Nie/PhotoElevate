@@ -17,7 +17,7 @@ class PhotoElevate:
         self.cropper = SmartCropper(device=device)
 
     def process(self, image, smart_crop=True, enhancement=True, strength=0.8,
-                aspect_ratio="auto", order="crop_first"):
+                aspect_ratio="auto", order="crop_first", crop_style="legacy", protect=True):
         if order not in ("crop_first", "enhance_first"):
             raise ValueError(order)
         if not 0 <= strength <= 1:
@@ -27,7 +27,8 @@ class PhotoElevate:
         if enhancement and order == "enhance_first":
             rgb = self.enhancer.enhance(rgb, strength)
         if smart_crop and aspect_ratio != "original":
-            rec = self.cropper.recommend(rgb, aspect_ratio)
+            options = {} if crop_style == "legacy" else dict(style=crop_style, protect=protect)
+            rec = self.cropper.recommend(rgb, aspect_ratio, **options)
             rgb, box = rec.image, rec.box
         if enhancement and order == "crop_first":
             if min(rgb.size) < 8 and strength:

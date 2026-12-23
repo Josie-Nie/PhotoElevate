@@ -4,6 +4,7 @@ from itertools import product
 import numpy as np
 from PIL import Image, ImageOps
 from .crop_score import CandidateScorer
+from .protection import expanded, coverage, adjust
 
 RATIOS = {"1:1": (1,1), "4:5": (4,5), "16:9": (16,9), "3:2": (3,2), "4:3": (4,3), "9:16": (9,16)}
 
@@ -47,14 +48,20 @@ class SmartCropper:
         self.variant = variant
         self.scorer = CandidateScorer((variant,), device)
 
-    def recommend(self, image, aspect_ratio="auto"):
+    def recommend(self, image, aspect_ratio="auto", style="legacy", protect=True):
         image = ImageOps.exif_transpose(image).convert("RGB")
         if aspect_ratio == "original":
             return Recommendation(image,(0,0,*image.size),None,1)
         boxes = candidates(image.size, aspect_ratio)
+        if style != "legacy":
+            boxes = expanded(image.size, aspect_ratio, boxes)
         scores,_ = self.scorer.score(image, boxes)
         values = scores[self.variant]
-        i = int(np.argmax(values))
+        policy = values
+        if style != "legacy":
+            area,mass = coverage(image,boxes)
+            policy = adjust(values,area,mass,style,protect,fixed=aspect_ratio!="auto")
+        i = int(np.argmax(policy))
         return Recommendation(image.crop(boxes[i]),boxes[i],float(values[i]),len(boxes))
 
     def crop(self, image, aspect_ratio="auto"):

@@ -48,7 +48,11 @@
 </section>
 <section>
 <label>Smart Cropping<input id="crop" type="checkbox" role="switch"></label>
-<small>Rank compositions by content and geometry.</small>
+<div class="crop-options">
+<label>Crop style<select id="style"><option value="conservative">Conservative</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></label>
+<label>Subject protection<input id="protect" type="checkbox" role="switch" checked></label>
+<small id="decision" role="status">Auto can keep the original frame.</small>
+</div>
 <p>Aspect ratio</p>
 <div id="ratios"><button>Auto</button><button>1:1</button><button>4:5</button><button>3:2</button><button>4:3</button><button>16:9</button><button>9:16</button></div>
 </section>
