@@ -50,3 +50,10 @@ Original 保留当前编辑结果的原始分辨率。Enhanced 在裁剪和色�
 3. Subtle (40%) 调整更轻，Full (100%) 最强。0% 或关闭 AI Enhancement 可停用模型和自适应处理。独立的裁剪与 Image Clarity 开关不受影响。
 4. 选择构图和清晰度后导出。Enhanced 会接管细节锐化，避免重复锐化。
 5. 无需重新训练或重新验证。如需复现实验，右键 scripts/validate_adaptive.py → Run，使用项目 .venv 和本地 FiveK 验证图像。结果在 results/adaptive_val。
+
+## Phase 8C-4 · Photo style
+
+1. 在 PyCharm 停止旧服务，选择 PhotoElevate Web，点击 Run。看到网址后打开 http://127.0.0.1:8000/ 并按 Ctrl+F5。
+2. 点击 Upload photo 或 Try sample，打开 AI Enhancement，在 Photo style 中切换 Natural、Vivid、Cinematic、Portrait、Landscape、Night。默认 Natural 保留上一版效果。
+3. 建议先关闭 Smart Cropping，选择 Original 清晰度和 Balanced 80%。在 Compare 中滑动对比原图和当前风格。Strength 同时控制模型增强与风格。关闭 AI Enhancement 或设为 0% 将停用调色。更换图片或 Reset changes 恢复 Natural。
+4. 使用 Export 保存当前效果。需要同图六种风格并排时，可右键 scripts/preview_styles.py → Run，默认示例在 results/styles/alpine-80.png。也可在该脚本的 Run Configuration 的 Parameters 填带双引号的原始照片路径。结果按文件名写入 results/styles，不覆盖原图。

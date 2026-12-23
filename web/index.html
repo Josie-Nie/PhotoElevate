@@ -46,7 +46,17 @@
 <small id="status" role="status">Loading photo…</small>
 <section>
 <label>AI Enhancement<input id="light" type="checkbox" role="switch"></label>
-<small>Adapt light, color and detail to the scene.</small>
+<div class="crop-options">
+<label>Photo style<select id="look">
+<option value="natural">Natural</option>
+<option value="vivid">Vivid</option>
+<option value="cinematic">Cinematic</option>
+<option value="portrait">Portrait</option>
+<option value="landscape">Landscape</option>
+<option value="night">Night</option>
+</select></label>
+<small id="lookHint">Adapt light, color and detail to the scene.</small>
+</div>
 <div class="strength">Strength <output id="amount"></output></div>
 <input type="range" id="power" aria-label="Strength">
 <div id="presets"><button>Subtle</button><button>Balanced</button><button>Full</button></div>

@@ -143,3 +143,7 @@ Run `.venv\Scripts\python.exe scripts\check_recompose.py` on the GAIC validation
 Web enhancement applies a scene-dependent tone curve, shadow lift, highlight roll-off, vibrance, local contrast and masked detail after the frozen residual U-Net. Strength controls both stages. Image Clarity Enhanced takes over sharpening when enabled. Earlier model-only evaluation scripts are unchanged.
 
 Run `.venv\Scripts\python.exe scripts\validate_adaptive.py` with local FiveK validation files. See results/adaptive_val for 500 paired measurements at 80% strength, native framing and no extra clarity. The local comparison.png uses brightness ranks 11, 76, 251 and 451. Shadow change averages per-image luminance changes for old-output pixels in [15,80). White measures luminance >=250, clip measures channels at 255. Timing covers finishing only. Mean PSNR increased by 0.401 dB, with 296 individual improvements and a largest regression of 6.36 dB on a2587. These validation metrics measure agreement with Expert C. Human preference is untested.
+
+### Photo styles
+
+AI Enhancement → Photo style selects Natural (unchanged default), Vivid, Cinematic, Portrait, Landscape or Night. All six use the same frozen U-Net with strength-controlled global and local image adjustments. Portrait applies a global grade without facial detection. Night adjusts shadows and bright areas without reconstructing clipped details. Run `.venv\Scripts\python.exe scripts\preview_styles.py` to reproduce the [80% comparison](results/styles/alpine-80.png). An optional input path selects another image.

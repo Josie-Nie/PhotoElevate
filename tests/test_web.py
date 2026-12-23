@@ -9,7 +9,7 @@ class WebTests(unittest.TestCase):
     def test_controls(self):
         self.assertEqual(settings("crop=auto&light=1&strength=80"),
                          dict(smart_crop=True, aspect_ratio="auto", enhancement=True, strength=.8,
-                              crop_style="conservative", protect=True, clarity="original"))
+                              crop_style="conservative", protect=True, clarity="original", look="natural"))
         self.assertFalse(settings("crop=off&light=1&strength=40")["smart_crop"])
         self.assertFalse(settings("crop=9%3A16&light=0&strength=100")["enhancement"])
         for bad in ("crop=auto&light=1&strength=101", "crop=invalid&light=1&strength=90",

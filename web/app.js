@@ -2,6 +2,14 @@
 const $ = id => document.getElementById(id);
 const original = $("original"), edited = $("edited");
 const light = $("light"), crop = $("crop"), power = $("power");
+const lookHints = {
+  natural: "Adapt light, color and detail to the scene.",
+  vivid: "Boost muted colors and midtone contrast.",
+  cinematic: "Cool shadows, warm highlights and softer whites.",
+  portrait: "Warm midtones and soften local contrast.",
+  landscape: "Deepen texture and cool the midtones.",
+  night: "Lift shadows and soften bright lights."
+};
 const strengths = [40, 80, 100];
 let clarity = "Original";
 let ratio = "Auto", zoom = 1, source, request = 0;
@@ -239,7 +247,8 @@ function render(delay = 0) {
   $("styleRow").hidden = creative;
   $("composition").disabled = $("protect").disabled = !crop.checked;
   $("decision").textContent = crop.checked ? "Evaluating composition…" : "Cropping off";
-  power.disabled = !light.checked;
+  $("look").disabled = power.disabled = !light.checked;
+  $("lookHint").textContent = lookHints[$("look").value];
   for (const btn of $("presets").children) btn.disabled = !light.checked;
   for (const btn of $("ratios").children) btn.disabled = !crop.checked;
   const preset = $("presets").children[strengths.indexOf(Number(power.value))];
@@ -253,7 +262,7 @@ function render(delay = 0) {
     return;
   }
   const params = new URLSearchParams({
-    clarity: clarity.toLowerCase(),
+    look: $("look").value, clarity: clarity.toLowerCase(),
     crop: crop.checked ? ratio.toLowerCase() : "off",
     style: creative ? "recompose" : $("style").value, protect: $("protect").checked ? "1" : "0",
     light: light.checked ? "1" : "0", strength: power.value
@@ -277,7 +286,7 @@ for (const button of $("clarity").children) {
 function defaults(enabled, keepClarity = false) {
   manual = null;
   view = "Edited";
-  if (!keepClarity) clarity = "Original";
+  if (!keepClarity) { clarity = "Original"; $("look").value = "natural"; }
   light.checked = crop.checked = enabled;
   power.value = 80;
   ratio = "Auto";
@@ -295,7 +304,7 @@ $("optimize").onclick = () => {
   scale(1);
   render();
 };
-light.onchange = () => render();
+light.onchange = $("look").onchange = () => render();
 $("composition").onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => {
   manual = null;
   render();

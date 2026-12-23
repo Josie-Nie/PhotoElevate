@@ -8,8 +8,43 @@ def luminance(rgb):
     return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
 
 
-def finish(image, strength=.8, *, detail=True):
+LOOKS = ("natural", "vivid", "cinematic", "portrait", "landscape", "night")
+
+
+def grade(look, y, mask, local, delta, vibrance, chroma):
+    """Return tone, chroma gain and RGB offsets before shared gamut protection."""
+    t = y / 255
+    mid = 4*t*(1-t)
+    shadow = 9.48*t*(1-t)**3
+    high = 17.65*t**6*(1-t)
+    curve = (2*t-1)*mid
+    tint = (0,0,0)
+    if look == "vivid":
+        delta += 19*curve + 3*mid
+        vibrance += .38*mask*np.clip(1-chroma/200,0,1)
+    elif look == "cinematic":
+        delta += 20*curve + 6*shadow - 7*high
+        vibrance = -.12*mask
+        tint = (16*mid*t-10*shadow, 4*shadow+2*mid, 14*shadow-16*t*mid)
+    elif look == "portrait":
+        delta += 10*mid - 9*curve - .65*mask*local
+        vibrance *= .25
+        tint = (6*mid,mid,-4*mid)
+    elif look == "landscape":
+        delta += .85*mask*local + 15*curve - 4*high
+        vibrance += .18*mask*np.clip(1-chroma/180,0,1)
+        tint = (-4*mid,2*mid,7*mid)
+    elif look == "night":
+        delta += 12*shadow - 14*high - .45*mask*local
+        vibrance *= .7
+        tint = (-3*shadow,mid,6*shadow)
+    return delta,vibrance,tint
+
+
+def finish(image, strength=.8, *, detail=True, look="natural"):
     """Retain original dimensions. Strength controls the additional correction."""
+    if look not in LOOKS:
+        raise ValueError("Unsupported photo style")
     if not 0 <= strength <= 1:
         raise ValueError("Strength must be between 0 and 1")
     if strength == 0:
@@ -51,11 +86,14 @@ def finish(image, strength=.8, *, detail=True):
         brightest = patch.max(axis=2).astype(np.float32)
         darkest = patch.min(axis=2).astype(np.float32)
         vibrance = .24*mask*np.clip(1-(brightest-darkest)/165,0,1)
+        tint = (0,0,0)
+        if look != "natural":
+            delta,vibrance,tint = grade(look,y,mask,local,delta,vibrance,brightest-darkest)
         gain = strength*np.clip(1.5*strength,.35,1)
         rows = slice(start-top,end-top)
         for c in range(3):
             src = patch[:,:,c].astype(np.float32)
-            change = gain*(delta + vibrance*(src-y))
+            change = gain*(delta + vibrance*(src-y) + tint[c])
             # Retain at least one code value of headroom even after rounding.
             change = np.clip(change, np.maximum(-.55*src, np.minimum(0,1-src)),
                              np.minimum(.55*(255-src), np.maximum(0,254-src)))

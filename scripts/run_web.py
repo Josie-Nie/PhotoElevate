@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.photoelevate.pipeline import PhotoElevate
 from src.photoelevate.clarity import enhance_clarity
-from src.photoelevate.adaptive import finish
+from src.photoelevate.adaptive import LOOKS, finish
 from src.photoelevate.smart_crop import RATIOS
 from src.photoelevate.protection import STYLES
 
@@ -29,7 +29,10 @@ LOCK = Lock()
 
 
 def settings(query):
-    params = parse_qs(query, strict_parsing=True, max_num_fields=6)
+    params = parse_qs(query, strict_parsing=True, max_num_fields=7, keep_blank_values=True)
+    look = params.pop("look", ["natural"])
+    if len(look)!=1 or look[0] not in LOOKS:
+        raise ValueError("Invalid photo style")
     clarity = params.pop("clarity", ["original"])
     if clarity not in (["original"], ["enhanced"]):
         raise ValueError("Invalid clarity mode")
@@ -47,7 +50,7 @@ def settings(query):
         raise ValueError("Invalid strength")
     return dict(smart_crop=ratio != "off", aspect_ratio=ratio if ratio != "off" else "auto",
                 enhancement=light == "1", strength=value / 100,
-                crop_style=style, protect=protect=="1", clarity=clarity[0])
+                crop_style=style, protect=protect=="1", clarity=clarity[0], look=look[0])
 
 
 def decode(data):
@@ -122,6 +125,7 @@ class Editor(BaseHTTPRequestHandler):
             except (OSError, ValueError, Image.DecompressionBombError, SyntaxError):
                 return self.reply(b"Use a valid 32 px to 25 MP JPEG, PNG or WebP.", "text/plain", 400)
             start = perf_counter()
+            look = options.pop("look")
             clarity = options.pop("clarity")
             manual = self.headers.get("X-Manual-Crop")
             if manual is not None:
@@ -136,13 +140,13 @@ class Editor(BaseHTTPRequestHandler):
                 result.box = box
                 result.note = "Manual crop"
             if options["enhancement"] and options["strength"]:
-                result.image = finish(result.image, options["strength"], detail=clarity!="enhanced")
+                result.image = finish(result.image, options["strength"], detail=clarity!="enhanced", look=look)
             if clarity == "enhanced":
                 result.image = enhance_clarity(result.image)
             elapsed = round(1000 * (perf_counter() - start))
             device = self.server.device if (options["smart_crop"] or
                      (options["enhancement"] and options["strength"])) else "CPU"
-            print(device, clarity, options, result.box, elapsed, "ms", flush=True)
+            print(device, look, clarity, options, result.box, elapsed, "ms", flush=True)
             self.reply(png(result.image), "image/png", **{
                 "X-Device": device, "X-Time-Ms": elapsed,
                 "X-Decision": result.note, "X-Crop": ",".join(map(str, result.box))})
