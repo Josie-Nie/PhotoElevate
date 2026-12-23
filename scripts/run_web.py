@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.photoelevate.pipeline import PhotoElevate
 from src.photoelevate.clarity import enhance_clarity
+from src.photoelevate.adaptive import finish
 from src.photoelevate.smart_crop import RATIOS
 from src.photoelevate.protection import STYLES
 
@@ -134,6 +135,8 @@ class Editor(BaseHTTPRequestHandler):
             if manual is not None:
                 result.box = box
                 result.note = "Manual crop"
+            if options["enhancement"] and options["strength"]:
+                result.image = finish(result.image, options["strength"], detail=clarity!="enhanced")
             if clarity == "enhanced":
                 result.image = enhance_clarity(result.image)
             elapsed = round(1000 * (perf_counter() - start))
@@ -163,6 +166,6 @@ if __name__ == "__main__":
         server.models = PhotoElevate(device)
         # Compare matching frames on Home. The editor can also recompose the image.
         sample = decode((WEB / "alpine.png").read_bytes())
-        server.sample = png(server.models.process(sample, smart_crop=False).image)
+        server.sample = png(finish(server.models.process(sample, smart_crop=False).image))
         print("PhotoElevate", server.device, "http://127.0.0.1:8000/", flush=True)
         server.serve_forever()

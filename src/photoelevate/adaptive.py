@@ -1,0 +1,63 @@
+"""Bounded, scene-dependent finishing for already enhanced sRGB photos."""
+import cv2
+import numpy as np
+from PIL import Image
+
+
+def luminance(rgb):
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+
+
+def finish(image, strength=.8, *, detail=True):
+    """Retain original dimensions. Strength controls the additional correction."""
+    if not 0 <= strength <= 1:
+        raise ValueError("Strength must be between 0 and 1")
+    if strength == 0:
+        return image
+    rgb = np.asarray(image)
+    w,h = image.size
+    # Global statistics shared by every strip. Limit night and high-key shifts.
+    sample = rgb[::max(1,h//512), ::max(1,w//512)]
+    light = luminance(sample)
+    low,mid,high = np.percentile(light,[5,50,95]).astype(np.float32)
+    exposure = np.clip((115-mid)*.22,-10,18) * np.clip((248-high)/45,.28,1)
+    exposure *= np.clip(mid/55,.35,1)
+    lift = 5 + 10*np.clip((75-low)/70,0,1)*np.clip((135-mid)/90,.25,1)
+    contrast = .14 + .20*np.clip((205-(high-low))/115,0,1)
+    # Evaluate the tone curve once, anchoring black and white.
+    v = np.arange(256,dtype=np.float32)/255
+    curve = exposure*4*v*(1-v) + lift*9.48*v*(1-v)**3
+    curve -= 9*np.clip((high-205)/43,0,1)*v**6*(1-v)*17.65
+    curve = curve.astype(np.float32)
+    output = np.empty_like(rgb)
+    sigma = min(14,max(4,min(h,w)/80))
+    radius = int(np.ceil(3*sigma))
+    for start in range(0,h,256):
+        end = min(h,start+256)
+        top = max(0,start-radius)
+        patch = rgb[top:end+radius]
+        y8 = luminance(patch)
+        y = y8.astype(np.float32)
+        base = cv2.GaussianBlur(y,(2*radius+1,)*2,sigma)
+        mask = np.clip(y/40,0,1)*np.clip((245-y)/55,0,1)
+        local = contrast*18*np.tanh((y-base)/18)
+        if detail:
+            smooth = cv2.GaussianBlur(y,(7,7),1.1)
+            spread = cv2.blur(np.abs(y-smooth),(5,5))
+            edge = np.abs(smooth-cv2.GaussianBlur(smooth,(9,9),2))
+            local += .45*np.clip((edge-.5*spread)/5,0,1)*np.clip(y-smooth,-8,8)
+        delta = curve[y8] + mask*local
+        # Increase muted chroma more than vivid colors. Taper near the RGB limits.
+        brightest = patch.max(axis=2).astype(np.float32)
+        darkest = patch.min(axis=2).astype(np.float32)
+        vibrance = .24*mask*np.clip(1-(brightest-darkest)/165,0,1)
+        gain = strength*np.clip(1.5*strength,.35,1)
+        rows = slice(start-top,end-top)
+        for c in range(3):
+            src = patch[:,:,c].astype(np.float32)
+            change = gain*(delta + vibrance*(src-y))
+            # Retain at least one code value of headroom even after rounding.
+            change = np.clip(change, np.maximum(-.55*src, np.minimum(0,1-src)),
+                             np.minimum(.55*(255-src), np.maximum(0,254-src)))
+            output[start:end,:,c] = np.rint((src+change)[rows]).astype(np.uint8)
+    return Image.fromarray(output)
