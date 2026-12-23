@@ -28,3 +28,9 @@
 3. Compare 查看原图与裁剪。Auto Optimize 在二次构图模式下保留当前比例和保护开关并启用 80% 增强。Export 导出 PNG。Reset changes 回到 Smart Crop 并关闭处理。替换照片后需重新选择 AI Recompose。
 4. No subject detected 表示自动使用保守裁剪。No safe crop 表示无合适框，保留原图，可能无法满足指定比例。多人场景不能指定人物。保护以检测框为准。
 5. 此电脑已安装权重。新环境除原有模型外需先右键 scripts/download_detector.py → Run。可选运行 scripts/check_recompose.py 复现验证集抽样，依赖本地 GAIC val 图片。
+
+## Phase 8C-1B-2 · Image Clarity
+
+在 PyCharm 停止旧的 PhotoElevate Web，重新运行并等待网址出现。浏览器打开 http://127.0.0.1:8000/ 后按 Ctrl+F5。进入 Editor，向下滚动右侧面板，在 Aspect ratio 下找到 Image Clarity。
+
+Original 保留当前编辑结果的原始分辨率。Enhanced 在裁剪和色彩处理之后执行。长边不足 2048 px 时使用 Lanczos 插值，最大放大至两倍。所有尺寸均进行自适应亮度锐化。原始细节无法凭空恢复。无需额外模型。点击 Export 保存当前结果，切换回 Original 可取消清晰度处理。更换照片或 Reset changes 后恢复默认值。

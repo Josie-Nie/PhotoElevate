@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const original = $("original"), edited = $("edited");
 const light = $("light"), crop = $("crop"), power = $("power");
 const strengths = [40, 80, 100];
+let clarity = "Original";
 let ratio = "Auto", zoom = 1, source, request = 0;
 
 function route() {
@@ -66,9 +67,16 @@ async function processNext() {
       response.status === 404 ? "Restart PhotoElevate Web." : (await response.text()).slice(0,100));
     const result = await createImageBitmap(await response.blob());
     if (id === revision) {
+      const [x,y,r,b] = response.headers.get("X-Crop").split(",").map(Number);
+      const w = r-x, h = b-y;
+      if (clarity === "Enhanced") {
+        $("clarityInfo").textContent = result.width === w && result.height === h
+          ? "Adaptive sharpening · Native resolution"
+          : "Lanczos + sharpening · " + w + " × " + h + " → " + result.width + " × " + result.height;
+      }
       if (crop.checked) {
-        const percent = Math.round(100*result.width*result.height/(original.width*original.height));
-        $("decision").textContent = result.width === original.width && result.height === original.height
+        const percent = Math.round(100*w*h/(original.width*original.height));
+        $("decision").textContent = w === original.width && h === original.height
           ? "Original frame kept" : percent + "% of original area retained";
       }
       const note = response.headers.get("X-Decision");
@@ -80,6 +88,7 @@ async function processNext() {
   } catch (error) {
     if (id === revision) {
       $("decision").textContent = "";
+      $("clarityInfo").textContent = "Processing failed.";
       statusLine.textContent = error.message + " Try Auto Optimize again.";
       mode("Original");
     }
@@ -105,11 +114,15 @@ function render(delay = 0) {
   const preset = $("presets").children[strengths.indexOf(Number(power.value))];
   select("presets", preset?.textContent);
   select("ratios", ratio);
-  if (!crop.checked && (!light.checked || !Number(power.value))) {
+  select("clarity", clarity);
+  $("clarityInfo").textContent = clarity === "Original"
+    ? "Keep native detail and resolution." : "Enhancing detail…";
+  if (clarity === "Original" && !crop.checked && (!light.checked || !Number(power.value))) {
     display(original, "Original");
     return;
   }
   const params = new URLSearchParams({
+    clarity: clarity.toLowerCase(),
     crop: crop.checked ? ratio.toLowerCase() : "off",
     style: creative ? "recompose" : $("style").value, protect: $("protect").checked ? "1" : "0",
     light: light.checked ? "1" : "0", strength: power.value
@@ -122,7 +135,16 @@ function render(delay = 0) {
   }, delay);
 }
 
-function defaults(enabled) {
+for (const button of $("clarity").children) {
+  button.onclick = () => {
+    if (clarity === button.textContent) return;
+    clarity = button.textContent;
+    render();
+  };
+}
+
+function defaults(enabled, keepClarity = false) {
+  if (!keepClarity) clarity = "Original";
   light.checked = crop.checked = enabled;
   power.value = 80;
   ratio = "Auto";
@@ -134,7 +156,7 @@ function defaults(enabled) {
 }
 $("reset").onclick = $("undo").onclick = () => defaults(false);
 $("optimize").onclick = () => {
-  if ($("composition").value !== "recompose") return defaults(true);
+  if ($("composition").value !== "recompose") return defaults(true, true);
   light.checked = crop.checked = true;
   power.value = 80;
   scale(1);

@@ -14,6 +14,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.photoelevate.pipeline import PhotoElevate
+from src.photoelevate.clarity import enhance_clarity
 from src.photoelevate.smart_crop import RATIOS
 from src.photoelevate.protection import STYLES
 
@@ -27,7 +28,10 @@ LOCK = Lock()
 
 
 def settings(query):
-    params = parse_qs(query, strict_parsing=True, max_num_fields=5)
+    params = parse_qs(query, strict_parsing=True, max_num_fields=6)
+    clarity = params.pop("clarity", ["original"])
+    if clarity not in (["original"], ["enhanced"]):
+        raise ValueError("Invalid clarity mode")
     style = params.pop("style", ["conservative"])[0]
     protect = params.pop("protect", ["1"])[0]
     if style not in (*STYLES, "recompose") or protect not in ("0", "1"):
@@ -42,7 +46,7 @@ def settings(query):
         raise ValueError("Invalid strength")
     return dict(smart_crop=ratio != "off", aspect_ratio=ratio if ratio != "off" else "auto",
                 enhancement=light == "1", strength=value / 100,
-                crop_style=style, protect=protect=="1")
+                crop_style=style, protect=protect=="1", clarity=clarity[0])
 
 
 def decode(data):
@@ -109,11 +113,16 @@ class Editor(BaseHTTPRequestHandler):
             except (OSError, ValueError, Image.DecompressionBombError, SyntaxError):
                 return self.reply(b"Use a valid 32 px to 25 MP JPEG, PNG or WebP.", "text/plain", 400)
             start = perf_counter()
+            clarity = options.pop("clarity")
             result = self.server.models.process(image, **options)
+            if clarity == "enhanced":
+                result.image = enhance_clarity(result.image)
             elapsed = round(1000 * (perf_counter() - start))
-            print(self.server.device, options, result.box, elapsed, "ms", flush=True)
+            device = self.server.device if (options["smart_crop"] or
+                     (options["enhancement"] and options["strength"])) else "CPU"
+            print(device, clarity, options, result.box, elapsed, "ms", flush=True)
             self.reply(png(result.image), "image/png", **{
-                "X-Device": self.server.device, "X-Time-Ms": elapsed,
+                "X-Device": device, "X-Time-Ms": elapsed,
                 "X-Decision": result.note, "X-Crop": ",".join(map(str, result.box))})
         except FileNotFoundError:
             self.reply(b"Run scripts/download_detector.py in PyCharm first.", "text/plain", 503)
