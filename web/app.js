@@ -16,6 +16,7 @@ function route() {
   document.body.classList.toggle("dark", page === "editor");
   document.title = "PhotoElevate · " + page[0].toUpperCase() + page.slice(1);
   window.scrollTo(0, 0);
+  if (page !== "editor" && dialog.open) dialog.close();
   if (page === "editor" && !source) load(null, false);
 }
 window.onhashchange = route;
@@ -25,12 +26,138 @@ function select(group, value) {
   for (const button of $(group).children)
     button.setAttribute("aria-pressed", button.textContent === value);
 }
-function mode(name) {
-  select("modes", name);
-  original.hidden = name === "Edited";
-  edited.hidden = name === "Original";
-  $("photos").classList.toggle("compare", name === "Compare");
+// Crop coordinates are always in oriented source pixels, before clarity scaling.
+let currentBox, aiBox, manual = null, view = "Edited";
+const fullBox = () => [0,0,original.width,original.height];
+const comparison = $("comparison");
+$("wipe").oninput = e => comparison.style.setProperty("--split",e.target.value+"%");
+
+function fitInside(panel, parent, w, h) {
+  const scale = Math.min(parent.clientWidth/w,parent.clientHeight/h);
+  panel.style.width = w*scale+"px";
+  panel.style.height = h*scale+"px";
 }
+function fitComparison() {
+  if (!comparison.hidden) fitInside(comparison,$("photos"),edited.width,edited.height);
+}
+new ResizeObserver(fitComparison).observe($("photos"));
+function mode(name) {
+  view = name;
+  select("modes",name);
+  const pair = name === "Side by side";
+  original.hidden = !pair && name !== "Original";
+  edited.hidden = !pair && name !== "Edited";
+  $("photos").classList.toggle("pair",pair);
+  comparison.hidden = name !== "Compare";
+  if (!comparison.hidden && currentBox) {
+    const [x,y,r,b] = currentBox;
+    for (const [canvas,image,box] of [
+      [$("beforeView"),original,[x,y,r-x,b-y]],
+      [$("afterView"),edited,[0,0,edited.width,edited.height]]
+    ]) {
+      canvas.width = box[2];
+      canvas.height = box[3];
+      canvas.getContext("2d").drawImage(image,...box,0,0,canvas.width,canvas.height);
+    }
+    fitComparison();
+  } else {
+    $("beforeView").width = $("afterView").width = 1;
+  }
+}
+
+const dialog = $("cropDialog"), paper = $("paper"), frame = $("frame");
+let draft, drag, locked;
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+function paintFrame() {
+  const [x,y,r,b] = draft;
+  Object.assign(frame.style,{
+    left:100*x/original.width+"%", top:100*y/original.height+"%",
+    width:100*(r-x)/original.width+"%", height:100*(b-y)/original.height+"%"
+  });
+  frame.classList.toggle("grid",$("grid").checked);
+  $("dimensions").textContent = (r-x)+" × "+(b-y);
+}
+function startFrame(box, lock) {
+  draft = box.slice();
+  $("lock").checked = lock;
+  locked = (draft[2]-draft[0])/(draft[3]-draft[1]);
+  paintFrame();
+}
+function fitPaper() {
+  if (dialog.open) fitInside(paper,$("workspace"),original.width,original.height);
+}
+new ResizeObserver(fitPaper).observe($("workspace"));
+$("adjust").onclick = () => {
+  const proof = $("proof"), k = Math.min(1,1800/Math.max(original.width,original.height));
+  proof.width = Math.round(original.width*k);
+  proof.height = Math.round(original.height*k);
+  proof.getContext("2d").drawImage(original,0,0,proof.width,proof.height);
+  dialog.showModal();
+  fitPaper();
+  startFrame(currentBox,ratio !== "Auto");
+  frame.focus();
+};
+$("grid").onchange = paintFrame;
+$("lock").onchange = () => startFrame(draft,$("lock").checked);
+$("full").onclick = () => startFrame(fullBox(),false);
+$("restore").onclick = () => startFrame(aiBox,ratio !== "Auto");
+$("cancelCrop").onclick = () => dialog.close();
+dialog.onclose = () => { drag = null; $("proof").width = 1; };
+$("applyCrop").onclick = () => {
+  manual = draft.every((v,i)=>v===aiBox[i]) ? null : draft.slice();
+  dialog.close();
+  scale(1);
+  render();
+};
+function moveFrame([x,y,r,b],dx,dy) {
+  dx = clamp(dx,-x,original.width-r);
+  dy = clamp(dy,-y,original.height-b);
+  draft = [x+dx,y+dy,r+dx,b+dy];
+  paintFrame();
+}
+frame.onkeydown = e => {
+  const shift = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if (!shift) return;
+  e.preventDefault();
+  moveFrame(draft,...shift.map(v=>v*(e.shiftKey?10:1)));
+};
+frame.onpointerdown = e => {
+  if (drag || e.button!==0) return;
+  frame.setPointerCapture(e.pointerId);
+  drag = {id:e.pointerId,dir:e.target.dataset.dir,x:e.clientX,y:e.clientY,box:draft};
+};
+frame.onlostpointercapture = () => drag = null;
+frame.onpointermove = e => {
+  if (!drag || drag.id!==e.pointerId) return;
+  const rect = paper.getBoundingClientRect();
+  const dx = Math.round((e.clientX-drag.x)*original.width/rect.width);
+  const dy = Math.round((e.clientY-drag.y)*original.height/rect.height);
+  if (!drag.dir) return moveFrame(drag.box,dx,dy);
+  const [x,y,r,b] = drag.box;
+  const west = drag.dir.includes("w"), north = drag.dir.includes("n");
+  const ax = west?r:x, ay = north?b:y;
+  const maxW = west?ax:original.width-ax, maxH = north?ay:original.height-ay;
+  const minW = Math.min(r-x,Math.max(8,Math.ceil(46*original.width/rect.width)));
+  const minH = Math.min(b-y,Math.max(8,Math.ceil(46*original.height/rect.height)));
+  let w = clamp(r-x+(west?-dx:dx),minW,maxW);
+  let h = clamp(b-y+(north?-dy:dy),minH,maxH);
+  if ($("lock").checked) {
+    const desired = Math.abs(dx)>Math.abs(dy)*locked ? w/locked : h;
+    const size = clamp(desired,Math.max(minH,minW/locked),Math.min(maxH,maxW/locked));
+    const [a,bUnit] = ratio.split(":").map(Number);
+    if (bUnit && Math.abs(locked-a/bUnit)<1e-9) {
+      const units = clamp(Math.round(size/bUnit),
+        Math.ceil(Math.max(minW/a,minH/bUnit)),Math.floor(Math.min(maxW/a,maxH/bUnit)));
+      w = units*a;
+      h = units*bUnit;
+    } else {
+      w = Math.min(maxW,Math.round(size*locked));
+      h = Math.min(maxH,Math.round(size));
+    }
+  }
+  draft = [west?ax-w:ax,north?ay-h:ay,west?ax:ax+w,north?ay:ay+h];
+  paintFrame();
+};
 function scale(value) {
   zoom = Math.max(.5, Math.min(4, value));
   $("photos").style.width = $("photos").style.height = zoom * 100 + "%";
@@ -44,13 +171,16 @@ for (const button of $("modes").children) button.onclick = () => mode(button.tex
 let inputBlob, revision = 0, timer, running = false, pending;
 const statusLine = $("status");
 
-function display(image, message) {
+function display(image, message, box=fullBox()) {
+  currentBox = box;
+  if (!manual) aiBox = box;
+  $("adjust").disabled = false;
   edited.width = image.width;
   edited.height = image.height;
   edited.getContext("2d").drawImage(image, 0, 0);
   statusLine.textContent = message + " · " + edited.width + " × " + edited.height;
   $("export").disabled = false;
-  mode("Edited");
+  mode(view==="Compare" || view==="Side by side" ? view : "Edited");
 }
 
 // Keep only the most recent queued adjustment while the GPU is busy.
@@ -61,7 +191,8 @@ async function processNext() {
   running = true;
   try {
     const response = await fetch("/edit?" + params, {
-      method: "POST", body: blob, headers: {"X-PhotoElevate": "1"}
+      method: "POST", body: blob, headers: {"X-PhotoElevate": "1",
+        ...(manual ? {"X-Manual-Crop":manual.join(",")} : {})}
     });
     if (!response.ok) throw Error(response.status === 403 ? "Open http://127.0.0.1:8000/" :
       response.status === 404 ? "Restart PhotoElevate Web." : (await response.text()).slice(0,100));
@@ -74,7 +205,7 @@ async function processNext() {
           ? "Adaptive sharpening · Native resolution"
           : "Lanczos + sharpening · " + w + " × " + h + " → " + result.width + " × " + result.height;
       }
-      if (crop.checked) {
+      if (crop.checked || manual) {
         const percent = Math.round(100*w*h/(original.width*original.height));
         $("decision").textContent = w === original.width && h === original.height
           ? "Original frame kept" : percent + "% of original area retained";
@@ -82,7 +213,7 @@ async function processNext() {
       const note = response.headers.get("X-Decision");
       if (note) $("decision").textContent = note + " · " + $("decision").textContent;
       display(result, response.headers.get("X-Device") + " · " +
-        response.headers.get("X-Time-Ms") + " ms");
+        response.headers.get("X-Time-Ms") + " ms",[x,y,r,b]);
     }
     result.close();
   } catch (error) {
@@ -113,11 +244,11 @@ function render(delay = 0) {
   for (const btn of $("ratios").children) btn.disabled = !crop.checked;
   const preset = $("presets").children[strengths.indexOf(Number(power.value))];
   select("presets", preset?.textContent);
-  select("ratios", ratio);
+  select("ratios", manual ? "" : ratio);
   select("clarity", clarity);
   $("clarityInfo").textContent = clarity === "Original"
     ? "Keep native detail and resolution." : "Enhancing detail…";
-  if (clarity === "Original" && !crop.checked && (!light.checked || !Number(power.value))) {
+  if (!manual && clarity === "Original" && !crop.checked && (!light.checked || !Number(power.value))) {
     display(original, "Original");
     return;
   }
@@ -127,7 +258,7 @@ function render(delay = 0) {
     style: creative ? "recompose" : $("style").value, protect: $("protect").checked ? "1" : "0",
     light: light.checked ? "1" : "0", strength: power.value
   });
-  $("export").disabled = true;
+  $("adjust").disabled = $("export").disabled = true;
   statusLine.textContent = "Processing locally…";
   timer = setTimeout(() => {
     pending = {id, params, blob: inputBlob};
@@ -144,6 +275,8 @@ for (const button of $("clarity").children) {
 }
 
 function defaults(enabled, keepClarity = false) {
+  manual = null;
+  view = "Edited";
   if (!keepClarity) clarity = "Original";
   light.checked = crop.checked = enabled;
   power.value = 80;
@@ -156,19 +289,23 @@ function defaults(enabled, keepClarity = false) {
 }
 $("reset").onclick = $("undo").onclick = () => defaults(false);
 $("optimize").onclick = () => {
-  if ($("composition").value !== "recompose") return defaults(true, true);
+  if (!manual && $("composition").value !== "recompose") return defaults(true, true);
   light.checked = crop.checked = true;
   power.value = 80;
   scale(1);
   render();
 };
-light.onchange = $("composition").onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => render();
+light.onchange = () => render();
+$("composition").onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => {
+  manual = null;
+  render();
+};
 power.oninput = () => render(300);
 Array.from($("presets").children).forEach((button,i) => {
   button.onclick = () => { power.value = strengths[i]; render(); };
 });
 for (const button of $("ratios").children)
-  button.onclick = () => { ratio = button.textContent; render(); };
+  button.onclick = () => { ratio = button.textContent; manual = null; render(); };
 
 async function load(file, openEditor = true) {
   if (file && !["image/png","image/jpeg","image/webp"].includes(file.type))
@@ -183,6 +320,11 @@ async function load(file, openEditor = true) {
     const w = image.width, h = image.height;
     if (w*h > 25000000 || Math.max(w,h) > 12000 || Math.min(w,h) < 32)
       return alert("Use 32–12,000 pixels per side and up to 25 MP.");
+    if (dialog.open) dialog.close();
+    manual = null;
+    view = "Edited";
+    $("wipe").value = 50;
+    comparison.style.setProperty("--split","50%");
     inputBlob = blob;
     original.width = w;
     original.height = h;

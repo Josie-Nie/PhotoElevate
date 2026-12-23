@@ -46,7 +46,30 @@ footer{padding:22px;color:#616672;font-size:14px;line-height:1.7}
 #viewport{overflow:auto}
 #photos{display:flex;gap:1%;height:100%;justify-content:center;align-items:center}
 canvas{object-fit:contain;width:100%;height:100%;border-radius:3px}
-.compare canvas{width:49.5%}
+.pair canvas{width:49.5%}
+#comparison{margin:0;flex:none;border-radius:3px;--split:50%;color:#101115}
+#comparison canvas,#proof{position:absolute;inset:0;object-fit:fill}
+#comparison i:after{text-align:center}
+#comparison input{touch-action:pan-y}
+#adjust{margin-top:16px;width:100%;border:1px solid #747984}
+#cropDialog{width:min(94vw,1150px);height:90dvh;max-height:96dvh;padding:16px;background:#17191d;color:white;border:1px solid #494d56;border-radius:15px}
+#cropDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:15px}
+#cropDialog::backdrop{background:#06080be0}
+.cropBar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cropBar label{font-size:14px;gap:4px;font-weight:500}
+#dimensions{color:#aab3c1;margin-right:auto}
+#cancelCrop{margin-left:auto}
+#workspace{min-height:0;display:flex;align-items:center;justify-content:center;background:#0c0d10;overflow:hidden}
+#paper{position:relative;overflow:hidden;flex:none}
+#frame{position:absolute;cursor:move;touch-action:none;box-shadow:0 0 0 200vmax #0009,inset 0 0 0 1px white;outline:none}
+#frame.grid{background:linear-gradient(to right,transparent calc(100% - 1px),#ffffffad 0) 0 0/33.33333% 100%,linear-gradient(to bottom,transparent calc(100% - 1px),#ffffffad 0) 0 0/100% 33.33333%}
+#frame span{position:absolute;width:24px;height:24px;border:solid white;filter:drop-shadow(0 0 2px #333)}
+#frame [data-dir=nw]{left:0;top:0;border-width:4px 0 0 4px;cursor:nwse-resize}
+#frame [data-dir=ne]{right:0;top:0;border-width:4px 4px 0 0;cursor:nesw-resize}
+#frame [data-dir=sw]{left:0;bottom:0;border-width:0 0 4px 4px;cursor:nesw-resize}
+#frame [data-dir=se]{right:0;bottom:0;border-width:0 4px 4px 0;cursor:nwse-resize}
+.tools{flex-wrap:wrap}
+@media(max-width:620px){#cropDialog{padding:9px}.cropBar{gap:6px;font-size:13px}.cropBar button{padding:9px 5px}#cropTitle{width:100%}#frame span{width:18px;height:18px}}
 .tools div,#presets,#clarity{background:#1a1b20;border:1px solid var(--line);border-radius:10px;padding:3px}
 .tools button{padding:10px 1.5vw}
 aside{border-left:1px solid var(--line);padding:0 1.6vw 24px;overflow:auto;font-size:clamp(16px,1.22vw,22px)}
@@ -56,10 +79,10 @@ aside h2{margin:1.6vw 0;font-size:1.62em;letter-spacing:-.03em}
 aside section{border-block:1px solid var(--line);margin:1.55vw 0;padding:1.55vw 0}
 aside section+section{border-top:0;padding-top:0}
 label{font-weight:bold;font-size:1.18em;cursor:pointer}
-label input{appearance:none;border-radius:20px;width:46px;height:26px;background:#555;margin:0;padding:3px;cursor:pointer}
-label input:checked{background:var(--blue)}
-label input:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
-label input:checked:before{margin-left:auto}
+label input[type=checkbox][role=switch]{appearance:none;border-radius:20px;width:46px;height:26px;background:#555;margin:0;padding:3px;cursor:pointer}
+label input[type=checkbox][role=switch]:checked{background:var(--blue)}
+label input[type=checkbox][role=switch]:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+label input[type=checkbox][role=switch]:checked:before{margin-left:auto}
 small{display:block;color:#b9bdc7;margin-top:8px;line-height:1.35}
 .strength,aside p{margin:1.5em 0 .7em}
 .crop-options label{font-size:.92em;margin:14px 0;font-weight:500;gap:4px}

@@ -4,7 +4,7 @@
 2. 如果旧的 PhotoElevate Web 还在运行，先按红色 Stop。右上角选择 PhotoElevate Web，点击绿色 Run。若找不到配置，在 Run → Edit Configurations → + → Python 中新建。Script path 选 scripts\run_web.py，Working directory 选项目根目录，Parameters 留空。
 3. 等待控制台出现 PhotoElevate CUDA http://127.0.0.1:8000/ 。若出现 CPU，检查解释器和驱动。另开 Terminal 输入 nvidia-smi -l 1 查看显存和 GPU 利用率，Ctrl+C 结束监控。模型启动时加载一次，空闲时仍占用部分显存。
 4. 在 Edge 或 Chrome 打开 http://127.0.0.1:8000/ 。使用此 IP 地址，旧页面按 Ctrl+F5 刷新。首页展示增强前后对比，保持原构图。Try sample 或上传图片后，编辑器默认先自动构图再增强 80%。Auto Optimize 随时恢复这组设置。
-5. 关闭 Smart Cropping 可以只增强，关闭 AI Enhancement 可以只构图。Auto 自动选框，其余比例限定候选框。调整强度后稍停，等待 Processing locally… 变为设备、处理耗时和分辨率。耗时不含请求传输及 PNG 编码。Compare 左原右新，Export 导出处理后的 PNG。Reset changes 关闭两项处理。
+5. 关闭 Smart Cropping 可以只增强，关闭 AI Enhancement 可以只构图。Auto 自动选框，其余比例限定候选框。调整强度后稍停，等待 Processing locally… 变为设备、处理耗时和分辨率。耗时不含请求传输及 PNG 编码。Side by side 左原右新，Export 导出处理后的 PNG。Reset changes 关闭两项处理。
 6. 上传仅发送到本机 Python 进程，不写入项目目录。支持 JPEG、PNG、WebP，最大 48 MiB、2500 万像素，每边 32 至 12000 像素。模型输出 RGB，不保留透明通道和 EXIF。刷新前请导出，结束时点击 Stop。
 7. 如果启动提示找不到权重，请检查 README 中列出的三个文件。端口 8000 已占用时，先停止旧的本项目实例。
 
@@ -34,3 +34,11 @@
 在 PyCharm 停止旧的 PhotoElevate Web，重新运行并等待网址出现。浏览器打开 http://127.0.0.1:8000/ 后按 Ctrl+F5。进入 Editor，向下滚动右侧面板，在 Aspect ratio 下找到 Image Clarity。
 
 Original 保留当前编辑结果的原始分辨率。Enhanced 在裁剪和色彩处理之后执行。长边不足 2048 px 时使用 Lanczos 插值，最大放大至两倍。所有尺寸均进行自适应亮度锐化。原始细节无法凭空恢复。无需额外模型。点击 Export 保存当前结果，切换回 Original 可取消清晰度处理。更换照片或 Reset changes 后恢复默认值。
+
+## Phase 8C-2 · 对比与手动裁剪
+
+1. 在 PyCharm 停止旧的 PhotoElevate Web 实例并重新 Run。看到网址后打开 http://127.0.0.1:8000/ 并按 Ctrl+F5。
+2. 在 Editor 点 Compare，拖动白线，或用 Tab 选中滑块后按左右键。左侧是相同裁剪范围的原始内容，右侧是处理结果。仅裁剪时两侧应相同。点 Side by side 查看完整原图及最终构图。
+3. 等处理完成后，在 Aspect ratio 下点 Adjust Crop。拖框内移动，拖四角缩放。选中框后方向键每次移动 1 个原图像素，Shift + 方向键每次移动 10 个。Grid 切换九宫格。Lock ratio 锁定当前框比例，原来选择固定比例时默认开启。
+4. AI crop 恢复之前的推荐框。Full frame 选中全图并解除锁定。Cancel 或 Esc 放弃本次调整。Apply Crop 应用后仍可调整增强和清晰度。再次更改自动构图选项或比例会重新计算构图并清除手动框。
+5. Export 保存当前处理后的 PNG，滑块、网格和遮罩不会导出。

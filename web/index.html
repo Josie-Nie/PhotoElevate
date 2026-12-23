@@ -29,9 +29,14 @@
 </main>
 <main id="editor" hidden>
 <section class="stage">
-<div id="viewport"><div id="photos"><canvas id="original" aria-label="Original"></canvas><canvas id="edited" aria-label="Edited"></canvas></div></div>
+<div id="viewport"><div id="photos"><canvas id="original" aria-label="Original"></canvas><canvas id="edited" aria-label="Edited"></canvas>
+<div id="comparison" class="hero" hidden>
+<canvas id="afterView"></canvas><canvas id="beforeView" class="before"></canvas>
+<b>Before</b><b>After</b><i></i>
+<input type="range" id="wipe" value="50" aria-label="Compare matching crop before and after">
+</div></div></div>
 <div class="tools">
-<div id="modes"><button>Original</button><button>Compare</button><button>Edited</button></div>
+<div id="modes"><button>Original</button><button>Compare</button><button>Side by side</button><button>Edited</button></div>
 <div><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div>
 </div>
 </section>
@@ -56,6 +61,7 @@
 </div>
 <p>Aspect ratio</p>
 <div id="ratios"><button>Auto</button><button>1:1</button><button>4:5</button><button>3:2</button><button>4:3</button><button>16:9</button><button>9:16</button><button>3:4</button></div>
+<button id="adjust" disabled>Adjust Crop</button>
 </section>
 <section>
 <label id="clarityTitle">Image Clarity</label>
@@ -67,4 +73,15 @@
 <button id="reset">↺ &nbsp; Reset changes</button>
 </aside>
 </main>
+<dialog id="cropDialog" aria-labelledby="cropTitle">
+<div class="cropBar"><strong id="cropTitle">Adjust Crop</strong><output id="dimensions"></output>
+<label><input type="checkbox" id="grid" checked> Grid</label>
+<label><input type="checkbox" id="lock"> Lock ratio</label></div>
+<div id="workspace"><div id="paper"><canvas id="proof"></canvas>
+<div id="frame" tabindex="0" role="group" aria-label="Drag to move. Use arrow keys to nudge.">
+<span data-dir="nw"></span><span data-dir="ne"></span><span data-dir="sw"></span><span data-dir="se"></span>
+</div></div></div>
+<div class="cropBar"><button id="restore">AI crop</button><button id="full">Full frame</button>
+<button id="cancelCrop">Cancel</button><button id="applyCrop" class="blue">Apply Crop</button></div>
+</dialog>
 </body></html>

@@ -64,6 +64,14 @@ def png(image):
     return buf.getvalue()
 
 
+def manual_box(raw, size):
+    x,y,r,b = map(int, raw.split(","))
+    if not (0 <= x < r <= size[0] and 0 <= y < b <= size[1]
+            and min(r-x,b-y) >= 8):
+        raise ValueError("Invalid crop bounds")
+    return x,y,r,b
+
+
 class Editor(BaseHTTPRequestHandler):
     timeout = 60
 
@@ -114,7 +122,18 @@ class Editor(BaseHTTPRequestHandler):
                 return self.reply(b"Use a valid 32 px to 25 MP JPEG, PNG or WebP.", "text/plain", 400)
             start = perf_counter()
             clarity = options.pop("clarity")
+            manual = self.headers.get("X-Manual-Crop")
+            if manual is not None:
+                try:
+                    box = manual_box(manual, image.size)
+                except ValueError:
+                    return self.reply(b"Invalid crop bounds.", "text/plain", 400)
+                options["smart_crop"] = False
+                image = image.crop(box)
             result = self.server.models.process(image, **options)
+            if manual is not None:
+                result.box = box
+                result.note = "Manual crop"
             if clarity == "enhanced":
                 result.image = enhance_clarity(result.image)
             elapsed = round(1000 * (perf_counter() - start))
