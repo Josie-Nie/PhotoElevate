@@ -71,6 +71,8 @@ async function processNext() {
         $("decision").textContent = result.width === original.width && result.height === original.height
           ? "Original frame kept" : percent + "% of original area retained";
       }
+      const note = response.headers.get("X-Decision");
+      if (note) $("decision").textContent = note + " · " + $("decision").textContent;
       display(result, response.headers.get("X-Device") + " · " +
         response.headers.get("X-Time-Ms") + " ms");
     }
@@ -93,7 +95,9 @@ function render(delay = 0) {
   clearTimeout(timer);
   pending = null;
   $("amount").value = power.value + "%";
-  $("style").disabled = $("protect").disabled = !crop.checked;
+  const creative = $("composition").value === "recompose";
+  $("styleRow").hidden = creative;
+  $("composition").disabled = $("protect").disabled = !crop.checked;
   $("decision").textContent = crop.checked ? "Evaluating composition…" : "Cropping off";
   power.disabled = !light.checked;
   for (const btn of $("presets").children) btn.disabled = !light.checked;
@@ -107,7 +111,7 @@ function render(delay = 0) {
   }
   const params = new URLSearchParams({
     crop: crop.checked ? ratio.toLowerCase() : "off",
-    style: $("style").value, protect: $("protect").checked ? "1" : "0",
+    style: creative ? "recompose" : $("style").value, protect: $("protect").checked ? "1" : "0",
     light: light.checked ? "1" : "0", strength: power.value
   });
   $("export").disabled = true;
@@ -122,14 +126,21 @@ function defaults(enabled) {
   light.checked = crop.checked = enabled;
   power.value = 80;
   ratio = "Auto";
+  $("composition").value = "smart";
   $("style").value = "conservative";
   $("protect").checked = true;
   scale(1);
   render();
 }
 $("reset").onclick = $("undo").onclick = () => defaults(false);
-$("optimize").onclick = () => defaults(true);
-light.onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => render();
+$("optimize").onclick = () => {
+  if ($("composition").value !== "recompose") return defaults(true);
+  light.checked = crop.checked = true;
+  power.value = 80;
+  scale(1);
+  render();
+};
+light.onchange = $("composition").onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => render();
 power.oninput = () => render(300);
 Array.from($("presets").children).forEach((button,i) => {
   button.onclick = () => { power.value = strengths[i]; render(); };

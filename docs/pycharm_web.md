@@ -20,3 +20,11 @@
 ```
 
 结果在 results\crop_val，验证说明见 crop_validation.md。
+
+## Phase 8C-1B · AI Recompose
+
+1. 在 PyCharm 停止旧网站。选择 PhotoElevate Web → Run，等待控制台显示 CUDA 和网址，访问 http://127.0.0.1:8000/ 并按 Ctrl+F5。
+2. 在 Home 上传照片，进入 Editor。先关闭 AI Enhancement，仅观察裁剪。打开 Smart Cropping，在 Mode 选择 AI Recompose，勾选 Subject protection。先试 Auto，再试 3:4。
+3. Compare 查看原图与裁剪。Auto Optimize 在二次构图模式下保留当前比例和保护开关并启用 80% 增强。Export 导出 PNG。Reset changes 回到 Smart Crop 并关闭处理。替换照片后需重新选择 AI Recompose。
+4. No subject detected 表示自动使用保守裁剪。No safe crop 表示无合适框，保留原图，可能无法满足指定比例。多人场景不能指定人物。保护以检测框为准。
+5. 此电脑已安装权重。新环境除原有模型外需先右键 scripts/download_detector.py → Run。可选运行 scripts/check_recompose.py 复现验证集抽样，依赖本地 GAIC val 图片。

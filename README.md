@@ -129,3 +129,11 @@ Run `.venv\Scripts\python.exe scripts\run_web.py` from the project root. Wait fo
 - `checkpoints/enhancement/fivek_l1_ssim/best.pt`
 
 Home compares the generated alpine example with the real enhancement output at 80% strength. Editor runs the crop ranker first and then the residual U-Net. Auto Optimize restores both defaults. RGB PNG exports omit metadata and transparency. Uploaded images stay in memory on this computer.
+
+### Optional AI Recompose
+
+Run `.venv\Scripts\python.exe scripts\download_detector.py` once for the [torchvision Faster R-CNN MobileNetV3 Large FPN checkpoint](https://download.pytorch.org/models/fasterrcnn_mobilenet_v3_large_fpn-fb6a3cc7.pth). Smart Crop works without it. In Editor choose Smart Cropping → Mode → AI Recompose. The detector loads on first use. No training runs.
+
+Up to eight detections seed crops at seven target areas and center or thirds anchors. Rules score subject prominence, margins, isolation, placement, scale and pixel dimensions. The top 64 proposals receive a bounded frozen GAIC score (28%, rules 72%). Weights are design choices. Protection requires nearly all of the selected detection box. It cannot infer a specific intended person. If no safe proposal exists the image stays intact, even for fixed ratios. Missing detections fall back to Conservative. Deep crops can reduce resolution.
+
+Run `.venv\Scripts\python.exe scripts\check_recompose.py` on the GAIC validation folder for a deterministic smoke check (every eighth filename in sorted order). The first four detected cases appear in results/recompose/examples.png. Of 25 images, 21 used subject proposals (62.64% mean area retained), four used fallback. This is a functional check with no human rating of the new crops.

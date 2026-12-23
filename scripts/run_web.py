@@ -30,7 +30,7 @@ def settings(query):
     params = parse_qs(query, strict_parsing=True, max_num_fields=5)
     style = params.pop("style", ["conservative"])[0]
     protect = params.pop("protect", ["1"])[0]
-    if style not in STYLES or protect not in ("0", "1"):
+    if style not in (*STYLES, "recompose") or protect not in ("0", "1"):
         raise ValueError("Invalid crop policy")
     if set(params) != {"crop", "light", "strength"}:
         raise ValueError("Missing settings")
@@ -114,7 +114,9 @@ class Editor(BaseHTTPRequestHandler):
             print(self.server.device, options, result.box, elapsed, "ms", flush=True)
             self.reply(png(result.image), "image/png", **{
                 "X-Device": self.server.device, "X-Time-Ms": elapsed,
-                "X-Crop": ",".join(map(str, result.box))})
+                "X-Decision": result.note, "X-Crop": ",".join(map(str, result.box))})
+        except FileNotFoundError:
+            self.reply(b"Run scripts/download_detector.py in PyCharm first.", "text/plain", 503)
         except torch.cuda.OutOfMemoryError:
             torch.cuda.empty_cache()
             self.reply(b"GPU memory full. Try a smaller photo.", "text/plain", 503)

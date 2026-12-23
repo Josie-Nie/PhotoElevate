@@ -1,0 +1,51 @@
+id,mode,note,area,x,y,r,b
+212024,conservative,,1.0,0,0,1024,659
+212024,recompose,AI Recompose,0.23110299696509864,120,156,576,498
+218680,conservative,,1.0,0,0,1024,681
+218680,recompose,AI Recompose,0.14991740088105726,314,375,710,639
+220865,conservative,,1.0,0,0,768,1024
+220865,recompose,AI Recompose,0.823974609375,48,37,768,937
+223832,conservative,,1.0,0,0,1024,679
+223832,recompose,AI Recompose,0.14911634756995581,12,189,300,549
+233918,conservative,,1.0,0,0,1024,683
+233918,recompose,No subject detected - Smart Crop,1.0,0,0,1024,683
+238431,conservative,,1.0,0,0,1024,683
+238431,recompose,AI Recompose,1.0,0,0,1024,683
+242267,conservative,,1.0,0,0,1024,684
+242267,recompose,AI Recompose,0.5625,134,0,902,513
+251975,conservative,,1.0,0,0,1024,684
+251975,recompose,AI Recompose,0.6447368421052632,24,180,920,684
+255171,conservative,,1.0,0,0,1024,768
+255171,recompose,No subject detected - Smart Crop,1.0,0,0,1024,768
+257318,conservative,,1.0,0,0,1024,684
+257318,recompose,No subject detected - Smart Crop,1.0,0,0,1024,684
+269830,conservative,,1.0,0,0,1024,735
+269830,recompose,No subject detected - Smart Crop,1.0,0,0,1024,735
+273741,conservative,,1.0,0,0,1024,832
+273741,recompose,AI Recompose,0.23138897235576922,278,389,870,722
+282090,conservative,,1.0,0,0,1024,638
+282090,recompose,AI Recompose,0.9345703125,0,0,957,638
+296311,conservative,,1.0,0,0,1024,769
+296311,recompose,AI Recompose,0.6529736264629389,196,148,1024,769
+311287,conservative,,1.0,0,0,1024,719
+311287,recompose,AI Recompose,0.48218011126564675,208,27,724,715
+321961,conservative,,1.0,0,0,1024,683
+321961,recompose,AI Recompose,1.0,0,0,1024,683
+326789,conservative,,0.9580078125,0,43,768,1024
+326789,recompose,AI Recompose,0.823974609375,48,124,768,1024
+342494,conservative,,1.0,0,0,1024,683
+342494,recompose,AI Recompose,0.22421760614934114,159,198,687,495
+391340,conservative,,1.0,0,0,1024,717
+391340,recompose,AI Recompose,0.650334782513947,0,18,691,709
+398316,conservative,,1.0,0,0,1024,683
+398316,recompose,AI Recompose,0.9975607384699854,1,0,1024,682
+401659,conservative,,1.0,0,0,684,1024
+401659,recompose,AI Recompose,1.0,0,0,684,1024
+419677,conservative,,1.0,0,0,1024,768
+419677,recompose,AI Recompose,0.6500562032063802,85,33,800,748
+432350,conservative,,1.0,0,0,1024,576
+432350,recompose,AI Recompose,0.4790140787760417,47,6,698,440
+449112,conservative,,1.0,0,0,576,1024
+449112,recompose,AI Recompose,0.645751953125,24,82,576,772
+472244,conservative,,1.0,0,0,1024,768
+472244,recompose,AI Recompose,0.8212890625,0,0,928,696
