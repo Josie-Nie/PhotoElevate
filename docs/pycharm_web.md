@@ -34,11 +34,3 @@
 在 PyCharm 停止旧的 PhotoElevate Web，重新运行并等待网址出现。浏览器打开 http://127.0.0.1:8000/ 后按 Ctrl+F5。进入 Editor，向下滚动右侧面板，在 Aspect ratio 下找到 Image Clarity。
 
 Original 保留当前编辑结果的原始分辨率。Enhanced 在裁剪和色彩处理之后执行。长边不足 2048 px 时使用 Lanczos 插值，最大放大至两倍。所有尺寸均进行自适应亮度锐化。原始细节无法凭空恢复。无需额外模型。点击 Export 保存当前结果，切换回 Original 可取消清晰度处理。更换照片或 Reset changes 后恢复默认值。
-
-## Phase 8C-1C · 点选主体与三种构图
-
-1. 在 PyCharm 停止旧网站，选择 PhotoElevate Web → Run。等控制台显示网址，打开 http://127.0.0.1:8000/ 并按 Ctrl+F5。
-2. Upload photo 或 Try sample → Editor → Smart Cropping → Mode → AI Recompose。打开 Subject protection。初次自动选择主体。
-3. 点击 Select subject，在完整原图上点击人物或物体内部。点击黑色留边无效。Esc 或 Cancel selection 取消。再次选择用 Change subject，旁边的 Auto 清除点选。下方 Aspect ratio 的 Auto 只控制比例。
-4. Detected subject 表示匹配检测框，重叠时优先较小的框。Focus point 表示未识别物体，围绕点击位置取景。若可用候选有限，可能少于三张。无安全裁剪时保留原图。
-5. 点击 01、02、03 查看。百分数代表原图面积保留率。缩略图仅预览取景，主画面包括增强与锐化。调整比例或保护开关会重新推荐。Auto Optimize 会恢复 80% 增强，保留当前二次构图方案。Export 下载当前结果。Reset changes 或换图会清除选点。

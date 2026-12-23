@@ -3,8 +3,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 import sys
-import hashlib
-import json
 from threading import Lock
 from time import perf_counter
 import traceback
@@ -15,8 +13,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.photoelevate.pipeline import PhotoElevate, Edit
-from src.photoelevate.suggestions import suggest
+from src.photoelevate.pipeline import PhotoElevate
 from src.photoelevate.clarity import enhance_clarity
 from src.photoelevate.smart_crop import RATIOS
 from src.photoelevate.protection import STYLES
@@ -67,36 +64,6 @@ def png(image):
     return buf.getvalue()
 
 
-def focus_point(raw, size):
-    if not raw:
-        return None
-    x,y = map(int, raw.split(","))
-    if not (0 <= x < size[0] and 0 <= y < size[1]):
-        raise ValueError("Point outside image")
-    return x,y
-
-
-def render_edit(server, image, data, options, headers):
-    if not options["smart_crop"] or options["crop_style"] != "recompose":
-        return server.models.process(image, **options), []
-    point = focus_point(headers.get("X-Point"),image.size)
-    index = int(headers.get("X-Choice","0"))
-    ratio,protect = options["aspect_ratio"],options["protect"]
-    # The server lock covers the one-entry cache. Store coordinates only.
-    key = hashlib.sha256(data).digest(),ratio,protect,point
-    if getattr(server,"choice_key",None) != key:
-        server.choices = suggest(server.models.cropper,image,ratio,protect,point)
-        server.choice_key = key
-    boxes,note = server.choices
-    if not 0 <= index < len(boxes):
-        raise ValueError("Invalid selection")
-    box = boxes[index]
-    output = image.crop(box)
-    if options["enhancement"]:
-        output = server.models.enhancer.enhance(output,options["strength"])
-    return Edit(output,box,note), boxes
-
-
 class Editor(BaseHTTPRequestHandler):
     timeout = 60
 
@@ -142,16 +109,12 @@ class Editor(BaseHTTPRequestHandler):
             return self.reply(b"Editor busy. Try again.", "text/plain", 503)
         try:
             try:
-                data = self.rfile.read(size)
-                image = decode(data)
+                image = decode(self.rfile.read(size))
             except (OSError, ValueError, Image.DecompressionBombError, SyntaxError):
                 return self.reply(b"Use a valid 32 px to 25 MP JPEG, PNG or WebP.", "text/plain", 400)
             start = perf_counter()
             clarity = options.pop("clarity")
-            try:
-                result,boxes = render_edit(self.server,image,data,options,self.headers)
-            except ValueError:
-                return self.reply(b"Invalid selection. Pick a subject again.", "text/plain", 400)
+            result = self.server.models.process(image, **options)
             if clarity == "enhanced":
                 result.image = enhance_clarity(result.image)
             elapsed = round(1000 * (perf_counter() - start))
@@ -160,7 +123,7 @@ class Editor(BaseHTTPRequestHandler):
             print(device, clarity, options, result.box, elapsed, "ms", flush=True)
             self.reply(png(result.image), "image/png", **{
                 "X-Device": device, "X-Time-Ms": elapsed,
-                "X-Choices": json.dumps(boxes), "X-Decision": result.note, "X-Crop": ",".join(map(str, result.box))})
+                "X-Decision": result.note, "X-Crop": ",".join(map(str, result.box))})
         except FileNotFoundError:
             self.reply(b"Run scripts/download_detector.py in PyCharm first.", "text/plain", 503)
         except torch.cuda.OutOfMemoryError:

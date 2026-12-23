@@ -24,14 +24,10 @@ def proposals(size, subject, ratio, ratios):
         limit = min(w//a,h//d)
         if not limit:
             continue
-        # Include several feasible scales even for narrow fixed-ratio crops.
-        units = {min(limit,max(1,round(math.sqrt(w*h*fraction/(a*d)))))
-                 for fraction in (.15,.23,.34,.48,.65,.82,1.)}
-        if ratio != "auto" and len(units)<4:
-            units.update(max(1,round(limit*f)) for f in (.72,.82,.92))
-        for unit in sorted(units):
+        for fraction in (.15,.23,.34,.48,.65,.82,1.):
+            unit = min(limit,max(1,round(math.sqrt(w*h*fraction/(a*d)))))
             dx,dy = unit*a,unit*d
-            if min(dx,dy)<min(256,min(size),limit*min(a,d)) or (ratio=="auto" and dx*dy<.14*w*h and unit<limit):
+            if min(dx,dy)<min(256,min(size),limit*min(a,d)) or (dx*dy<.14*w*h and unit<limit):
                 continue
             for fx in (1/3,.5,2/3):
                 for fy in (.24,1/3,.5,2/3):

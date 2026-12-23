@@ -39,77 +39,10 @@ function scale(value) {
 $("minus").onclick = () => scale(zoom - .25);
 $("plus").onclick = () => scale(zoom + .25);
 $("fit").onclick = () => scale(1);
-for (const button of $("modes").children) button.onclick = () => { pickMode(false); mode(button.textContent); };
+for (const button of $("modes").children) button.onclick = () => mode(button.textContent);
 
 let inputBlob, revision = 0, timer, running = false, pending;
 const statusLine = $("status");
-
-let point = null, choice = 0, picking = false;
-
-function creativeMode() {
-  return crop.checked && $("composition").value === "recompose";
-}
-
-function pickMode(active) {
-  picking = active;
-  $("pick").textContent = active ? "Cancel selection" : (point ? "Change subject" : "Select subject");
-  $("photos").classList.toggle("picking",active);
-  $("pickHint").hidden = !active;
-  if (active) {
-    mode("Original");
-    $("viewport").scrollIntoView({block:"nearest"});
-  }
-}
-
-function resetChoices(clearPoint = false) {
-  choice = 0;
-  if (clearPoint) point = null;
-  $("choices").replaceChildren();
-}
-
-function showChoices(boxes) {
-  const group = $("choices");
-  group.replaceChildren();
-  boxes.forEach(([x,y,r,b],i) => {
-    const btn = document.createElement("button");
-    btn.setAttribute("aria-pressed",i === choice);
-    btn.setAttribute("aria-label","Composition " + (i+1) + ", " + (r-x) + " by " + (b-y));
-    const canvas = document.createElement("canvas");
-    const k = 320 / Math.max(r-x,b-y);
-    canvas.width = Math.max(1,Math.round((r-x)*k));
-    canvas.height = Math.max(1,Math.round((b-y)*k));
-    canvas.getContext("2d").drawImage(original,x,y,r-x,b-y,0,0,canvas.width,canvas.height);
-    btn.append(canvas, "0" + (i+1) + " · " + Math.round(100*(r-x)*(b-y)/(original.width*original.height)) + "%");
-    btn.onclick = () => {
-      if (choice === i) { pickMode(false); return mode("Edited"); }
-      choice = i;
-      scale(1);
-      render();
-    };
-    group.append(btn);
-  });
-}
-
-$("pick").onclick = () => {
-  if (picking) { pickMode(false); mode("Edited"); }
-  else pickMode(true);
-};
-$("autoSubject").onclick = () => { resetChoices(true); render(); };
-original.onclick = event => {
-  if (!creativeMode() || !picking) return;
-  const rect = original.getBoundingClientRect();
-  const k = Math.min(rect.width/original.width,rect.height/original.height);
-  const x = Math.floor((event.clientX-rect.left-rect.width/2)/k+original.width/2);
-  const y = Math.floor((event.clientY-rect.top-rect.height/2)/k+original.height/2);
-  if (x<0 || y<0 || x>=original.width || y>=original.height) return;
-  point = [x,y];
-  resetChoices();
-  scale(1);
-  render();
-};
-document.addEventListener("keydown", e => {
-  if (picking && e.key === "Escape") $("pick").click();
-});
 
 function display(image, message) {
   edited.width = image.width;
@@ -117,24 +50,23 @@ function display(image, message) {
   edited.getContext("2d").drawImage(image, 0, 0);
   statusLine.textContent = message + " · " + edited.width + " × " + edited.height;
   $("export").disabled = false;
-  if (!picking) mode("Edited");
+  mode("Edited");
 }
 
 // Keep only the most recent queued adjustment while the GPU is busy.
 async function processNext() {
   if (running || !pending) return;
-  const {id, params, blob, headers} = pending;
+  const {id, params, blob} = pending;
   pending = null;
   running = true;
   try {
     const response = await fetch("/edit?" + params, {
-      method: "POST", body: blob, headers
+      method: "POST", body: blob, headers: {"X-PhotoElevate": "1"}
     });
     if (!response.ok) throw Error(response.status === 403 ? "Open http://127.0.0.1:8000/" :
       response.status === 404 ? "Restart PhotoElevate Web." : (await response.text()).slice(0,100));
     const result = await createImageBitmap(await response.blob());
     if (id === revision) {
-      showChoices(JSON.parse(response.headers.get("X-Choices") || "[]"));
       const [x,y,r,b] = response.headers.get("X-Crop").split(",").map(Number);
       const w = r-x, h = b-y;
       if (clarity === "Enhanced") {
@@ -168,10 +100,6 @@ async function processNext() {
 
 function render(delay = 0) {
   if (!source) return;
-  pickMode(false);
-  $("recommend").hidden = !creativeMode();
-  $("autoSubject").disabled = !point;
-  $("pick").textContent = point ? "Change subject" : "Select subject";
   const id = ++revision;
   clearTimeout(timer);
   pending = null;
@@ -202,12 +130,7 @@ function render(delay = 0) {
   $("export").disabled = true;
   statusLine.textContent = "Processing locally…";
   timer = setTimeout(() => {
-    const headers = {"X-PhotoElevate":"1"};
-    if (creativeMode()) {
-      headers["X-Choice"] = String(choice);
-      if (point) headers["X-Point"] = point.join(",");
-    }
-    pending = {id, params, blob: inputBlob, headers};
+    pending = {id, params, blob: inputBlob};
     processNext();
   }, delay);
 }
@@ -221,7 +144,6 @@ for (const button of $("clarity").children) {
 }
 
 function defaults(enabled, keepClarity = false) {
-  resetChoices(true);
   if (!keepClarity) clarity = "Original";
   light.checked = crop.checked = enabled;
   power.value = 80;
@@ -240,17 +162,13 @@ $("optimize").onclick = () => {
   scale(1);
   render();
 };
-light.onchange = $("style").onchange = () => render();
-$("composition").onchange = crop.onchange = $("protect").onchange = () => {
-  resetChoices();
-  render();
-};
+light.onchange = $("composition").onchange = crop.onchange = $("style").onchange = $("protect").onchange = () => render();
 power.oninput = () => render(300);
 Array.from($("presets").children).forEach((button,i) => {
   button.onclick = () => { power.value = strengths[i]; render(); };
 });
 for (const button of $("ratios").children)
-  button.onclick = () => { ratio = button.textContent; resetChoices(); render(); };
+  button.onclick = () => { ratio = button.textContent; render(); };
 
 async function load(file, openEditor = true) {
   if (file && !["image/png","image/jpeg","image/webp"].includes(file.type))

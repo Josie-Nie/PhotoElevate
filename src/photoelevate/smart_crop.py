@@ -50,19 +50,16 @@ class SmartCropper:
         self.variant = variant
         self.scorer = CandidateScorer((variant,), device)
 
-    def detect(self, image):
-        from .detection import Detector
-        if self.detector is None:
-            self.detector = Detector(self.scorer.device)
-        return self.detector(image)
-
     def recommend(self, image, aspect_ratio="auto", style="legacy", protect=True):
         image = ImageOps.exif_transpose(image).convert("RGB")
         if aspect_ratio == "original":
             return Recommendation(image,(0,0,*image.size),None,1)
         if style == "recompose":
+            from .detection import Detector
             from .recompose import select
-            objects = self.detect(image)
+            if self.detector is None:
+                self.detector = Detector(self.scorer.device)
+            objects = self.detector(image)
             choice = select(image, objects, aspect_ratio, RATIOS, protect, self.scorer, self.variant)
             if choice is not None:
                 box,score,count = choice

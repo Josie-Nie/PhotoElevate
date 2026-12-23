@@ -62,15 +62,6 @@ label input:before{content:"";display:block;width:20px;height:20px;border-radius
 label input:checked:before{margin-left:auto}
 small{display:block;color:#b9bdc7;margin-top:8px;line-height:1.35}
 .strength,aside p{margin:1.5em 0 .7em}
-.pickActions,#choices{display:grid;gap:7px;grid-template-columns:2fr 1fr}
-.pickActions button,#choices button{border:1px solid #595d66;font-size:.84em}
-#pick{background:var(--blue)}
-#photos.picking #original{cursor:crosshair;outline:2px solid var(--blue);outline-offset:-2px}
-#choices{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
-#choices:empty{display:none}
-#choices button{padding:4px 4px 7px;font-size:.75em}
-#choices canvas{display:block;background:#101115;height:78px;margin-bottom:6px}
-#choices [aria-pressed=true]{border-color:#72adff}
 .crop-options label{font-size:.92em;margin:14px 0;font-weight:500;gap:4px}
 .crop-options select{background:#22252b;color:white;border:1px solid #747984;border-radius:7px;padding:7px;font:inherit}
 .crop-options :disabled{opacity:.5}
