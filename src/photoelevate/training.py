@@ -99,13 +99,30 @@ def seed_all(seed):
     np.random.seed(seed)
 
 
+def check_run_folder(folder, resume):
+    if resume:
+        if not (folder / "last.pt").is_file():
+            raise FileNotFoundError(folder / "last.pt")
+    elif folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise FileExistsError(f"Run directory is not empty: {folder}. Choose a new name or resume from last.pt.")
+
+
 def train(config, run, resume):
     folder = ROOT / "checkpoints" / "enhancement" / run
+    check_run_folder(folder, resume)
+    # Reserve an empty run while training, including before the first checkpoint.
+    from tempfile import NamedTemporaryFile
+    folder.mkdir(parents=True, exist_ok=True)
+    if resume:
+        return _run_training(config, folder, resume)
+    with NamedTemporaryFile(dir=folder, prefix=".starting-") as marker:
+        if any(item != Path(marker.name) for item in folder.iterdir()):
+            raise FileExistsError(f"Run directory is in use: {folder}")
+        return _run_training(config, folder, resume)
+
+
+def _run_training(config, folder, resume):
     last = folder / "last.pt"
-    if resume and not last.is_file():
-        raise FileNotFoundError(last)
-    if not resume and folder.exists():
-        raise FileExistsError("Choose a new run name or use --resume with the same settings.")
     cv2.setNumThreads(1)
     seed_all(config["seed"])
     datasets = [FiveK("train", config["crop"]), FiveK("val")]
@@ -125,8 +142,6 @@ def train(config, run, resume):
                                   weight_decay=config["weight_decay"])
     scaler = torch.amp.GradScaler("cuda", enabled=config["amp"])
     history = restore(last, config, model, optimizer, scaler) if resume else []
-    if not resume:
-        folder.mkdir(parents=True, exist_ok=False)
     print("Output", folder, flush=True)
     for epoch in range(len(history)+1, config["epochs"]+1):
         # Re-seeding each epoch also aligns shuffle and paired crops after resume.

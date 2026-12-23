@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="FiveK L1" type="PythonConfigurationType" factoryName="Python" singleton="true">
-    <module name="final project" />
+    <module name="photoelevate" />
     <option name="IS_MODULE_SDK" value="true" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
     <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/train_enhancement.py" />

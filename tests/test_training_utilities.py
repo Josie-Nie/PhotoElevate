@@ -43,3 +43,14 @@ class TrainingUtilities(unittest.TestCase):
                 cli.main()
             run.assert_not_called()
 
+    def test_existing_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            engine.check_run_folder(folder, False)
+            with self.assertRaises(FileNotFoundError):
+                engine.check_run_folder(folder, True)
+            (folder / "best.pt").touch()
+            with self.assertRaises(FileExistsError):
+                engine.check_run_folder(folder, False)
+            (folder / "last.pt").touch()
+            engine.check_run_folder(folder, True)
