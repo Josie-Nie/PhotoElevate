@@ -1,6 +1,6 @@
 # Experiment plan
 
-No experiments have run. Record archive versions, split IDs, seed, commit, hyperparameters, validation decisions and hardware before reporting test scores.
+This chronological log preserves the original plan. See [the submission index](submission.md) for completed evaluations. Record archive versions, split IDs, seed, commit, hyperparameters, validation decisions and hardware before reporting test scores.
 
 ## Enhancement
 
@@ -36,4 +36,4 @@ The frozen Geometry epoch 1 cropper and L1 + SSIM epoch 14 enhancer processed th
 
 367 boxes matched exactly. 131 changed (26.3%), including nine with IoU below 0.8. Mean IoU was 0.9685 overall and 0.8802 among changed boxes. Crop-first retained 81.35% on average and enhance-first retained 81.10%. To isolate image context, apply the original crop box to the enhanced full frame and compare with enhancing that same crop directly. Mean per-image RGB MAE was 0.00239 on [0,1]. The lowest overlap case a2073 is shown separately and was outside the seeded study sample.
 
-The study compares four transformations on 12 randomly selected sources, with crop-first fixed before viewing outcomes. The primary descriptive outcome is choice share among non-skipped trials. Distinguish completed sessions, valid votes and unique participants. No human responses were collected during development. The study cannot establish which order is preferred.
+The study compares four transformations on 12 randomly selected sources, with crop-first fixed before viewing outcomes. The primary descriptive outcome is choice share among non-skipped trials. Distinguish completed sessions, valid votes and unique participants. No human response analysis is included in this repository. The study cannot establish which order is preferred.

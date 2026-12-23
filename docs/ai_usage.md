@@ -39,3 +39,7 @@ Codex added the area comparator after a validation observation, checked split si
 ## Phase 7
 
 Codex combined the frozen networks, measured box overlap and fixed-box color differences, and built an offline preference study. Practice and isolated synthetic tests were kept separate from responses. Review a2073 and record whether its framing differences matter to you.
+
+## Editor and verification
+
+Codex implemented the local editor, integrated frozen checkpoints and measured latency and output parity. The student requested removal of subject picking and multiple recommendations after trying them (413b182). The benchmark retained paired timings and output checks (3474c01 and f0a3a42). Phase 9 added a standard-library audit of archived metrics and checkpoint hashes. Earlier entries describe the status at each milestone. Both crop heads subsequently trained and were evaluated. Personal impressions belong to the student.

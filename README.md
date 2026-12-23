@@ -2,13 +2,42 @@
 
 Can learned tone and color adjustments improve a photograph when combined with automatic crop selection?
 
-This checkout contains the development environment and experiment plan. Models, datasets and the editor are pending.
+PhotoElevate is a local Python/PyTorch editor combining a residual U-Net with a frozen ResNet18 and a trained visual + geometry crop ranker. The editor adds optional subject detection, manual framing, adaptive finishing and six looks.
+
+## Start here
+
+[Course checklist and reproduction paths](docs/submission.md) · [Data and citations](docs/references.md) · [Agent log](docs/ai_usage.md)
+
+Extract the course ZIP fully and open the folder containing pyproject.toml. It includes four trained checkpoints and training histories outside Git. A plain Git checkout requires these files from the ZIP or the separate training path in the checklist. The demo needs no FiveK or GAIC downloads. Install [uv](https://docs.astral.sh/uv/) and Python 3.14 on Windows x64. Allow several GB for the CUDA environment. Run in PowerShell.
+
+```powershell
+uv sync --locked
+$py = ".\.venv\Scripts\python.exe"
+& $py scripts/verify_submission.py
+& $py scripts/download_resnet18.py
+& $py scripts/download_detector.py
+& $py scripts/run_web.py
+```
+
+Open http://127.0.0.1:8000/ and select Try sample. Compare the result, then export. Stop with Ctrl+C. The two official downloads total about 119 MiB. The detector is optional for standard cropping. For CPU fallback skip the CUDA diagnostic below. The lock targets Windows only.
+
+## Evidence at a glance
+
+| Evaluation | Recorded outcome | Scope |
+|---|---|---|
+| [FiveK](docs/fivek_test.md) | L1+SSIM 21.984 dB / 0.8582 SSIM, L1 21.756 / 0.8480 | 498 held-out pairs, model only |
+| [GAIC](docs/gaic_test.md) | Geometry SRCC 0.6041 vs largest area 0.3923. Area leads on selected MOS 3.8228 vs 3.7990. | 500 held-out sources, annotated boxes |
+| [Processing order](results/combined/summary.json) | Mean box IoU 0.9685 | Reused 498 inputs, no preference inference |
+| [Web benchmark](docs/web_benchmark.md) | Median warm Smart Crop 1135 to 740 ms | Local RTX 5070 Laptop, three warm rounds |
+
+![Held-out FiveK metrics](results/fivek_test/test_metrics.png)
+![Held-out GAIC metrics](results/gaic_test/metrics.png)
 
 ## Run in PyCharm
 
 Open the repository root. Under Python Interpreter select the existing local interpreter `.venv\Scripts\python.exe`. Run `scripts/check_environment.py` directly. Check the printed interpreter path and GPU name. The check uses synthetic tensors only.
 
-## Fresh checkout
+## Environment tests on CUDA
 
 The current lock targets Windows x64, Python 3.14 and NVIDIA CUDA 12.8 builds. Install uv and Python 3.14, then run in PowerShell from the repository root.
 
@@ -142,7 +171,7 @@ Run `.venv\Scripts\python.exe scripts\check_recompose.py` on the GAIC validation
 
 Web enhancement applies a scene-dependent tone curve, shadow lift, highlight roll-off, vibrance, local contrast and masked detail after the frozen residual U-Net. Strength controls both stages. Image Clarity Enhanced takes over sharpening when enabled. Earlier model-only evaluation scripts are unchanged.
 
-Run `.venv\Scripts\python.exe scripts\validate_adaptive.py` with local FiveK validation files. See results/adaptive_val for 500 paired measurements at 80% strength, native framing and no extra clarity. The local comparison.png uses brightness ranks 11, 76, 251 and 451. Shadow change averages per-image luminance changes for old-output pixels in [15,80). White measures luminance >=250, clip measures channels at 255. Timing covers finishing only. Mean PSNR increased by 0.401 dB, with 296 individual improvements and a largest regression of 6.36 dB on a2587. These validation metrics measure agreement with Expert C. Human preference is untested.
+Run `.venv\Scripts\python.exe scripts\validate_adaptive.py` with local FiveK validation files. See results/adaptive_val for 500 paired measurements at 80% strength, native framing and no extra clarity. The local comparison.png uses brightness ranks 11, 76, 251 and 451. Shadow change averages per-image luminance changes for old-output pixels in [15,80). White measures luminance >=250, clip measures channels at 255. Timing covers finishing only. Mean PSNR increased by 0.401 dB, with 296 individual improvements and a largest regression of 6.36 dB on a2587. These validation metrics measure agreement with Expert C. No preference results are reported here.
 
 ### Photo styles
 
