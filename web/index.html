@@ -51,6 +51,11 @@
 <div class="crop-options">
 <label>Mode<select id="composition"><option value="smart">Smart Crop</option><option value="recompose">AI Recompose</option></select></label>
 <label id="styleRow">Crop style<select id="style"><option value="conservative">Conservative</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></label>
+<div id="recommend" hidden>
+<div class="pickActions"><button id="pick">Select subject</button><button id="autoSubject">Auto</button></div>
+<small id="pickHint" hidden>Click the subject in the original photo.</small>
+<div id="choices" role="group" aria-label="Composition previews"></div>
+</div>
 <label>Subject protection<input id="protect" type="checkbox" role="switch" checked></label>
 <small id="decision" role="status">Auto can keep the original frame.</small>
 </div>
