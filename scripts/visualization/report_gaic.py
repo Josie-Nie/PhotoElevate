@@ -1,10 +1,13 @@
 """Compute per-source summaries, paired uncertainty and crop galleries."""
+import sys
 import csv
 import json
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from evaluate_gaic import ROOT, OUT, METHODS, GAIC, largest_area, ranking
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.evaluation.evaluate_gaic import ROOT, OUT, METHODS, GAIC, largest_area, ranking
 
 FIELDS = ["srcc","hit5","hit10","mos","area","max_area"]
 DISPLAY = ["Random","Center","Edge thirds","Largest area","Visual","Geometry"]

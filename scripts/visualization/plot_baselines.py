@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path(__file__).resolve().parents[1] / "results/baselines"
+OUT = Path(__file__).resolve().parents[2] / "results/baselines"
 INK, TEAL, GRAY = "#182E40", "#007967", "#536E83"
 
 

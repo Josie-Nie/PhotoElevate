@@ -7,7 +7,7 @@ import urllib.request as http
 import zipfile
 
 URL = "https://www.kaggle.com/api/v1/datasets/download/jesucristo/zeng-3lut-fivek-480p"
-ROOT = Path(__file__).resolve().parents[1] / "data/raw/fivek"
+ROOT = Path(__file__).resolve().parents[2] / "data/raw/fivek"
 
 
 def main():

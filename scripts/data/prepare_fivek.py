@@ -8,7 +8,7 @@ import re
 
 from PIL import Image, ImageStat
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/fivek"
 
 

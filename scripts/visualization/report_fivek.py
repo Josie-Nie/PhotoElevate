@@ -1,10 +1,13 @@
 """Render paired test statistics, learning curves and a local photo viewer."""
-from evaluate_fivek import OUT, ROOT, METHODS, WEIGHTS, read, setup
+import sys
 from pathlib import Path
 import csv
 import json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.evaluation.evaluate_fivek import OUT, ROOT, METHODS, WEIGHTS, read, setup
 
 NAMES = ["PSNR", "SSIM", "MAE"]
 NAVY, TEAL, RED, GRAY = "#162d42", "#007567", "#b54b30", "#58738a"

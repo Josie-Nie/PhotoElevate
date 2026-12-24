@@ -4,7 +4,7 @@ from statistics import median
 from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
 
-out=Path(__file__).resolve().parents[1]/"results/web_bench"
+out=Path(__file__).resolve().parents[2]/"results/web_bench"
 
 
 def read(name):

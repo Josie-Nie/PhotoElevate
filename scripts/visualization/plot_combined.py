@@ -1,9 +1,14 @@
 """Export labeled comparison sheets and descriptive order metrics."""
+import sys
+from pathlib import Path
+import argparse
 import csv
 import json
 import numpy as np
 from PIL import Image,ImageFont,ImageDraw,ImageOps
-from run_combined import OUT
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.evaluation.run_combined import OUT, ROOT, STRENGTH, PhotoElevate
 
 NAMES = dict(original="Original",crop="Crop only",enhance="Enhance only",
              crop_first="Crop → Enhance",enhance_first="Enhance → Crop")
@@ -62,5 +67,44 @@ def main():
     img.save(OUT/"order.png")
 
 
-if __name__=="__main__":
-    main()
+def order_example():
+    with (OUT/"order.csv").open() as f:
+        row=min(csv.DictReader(f),key=lambda r:float(r["iou"]))
+    key=row["id"]
+    with (ROOT/"data/splits/fivek_test.csv").open() as f:
+        source=next(r["input"] for r in csv.DictReader(f) if r["id"]==key)
+    editor=PhotoElevate()
+    with Image.open(ROOT/source) as image:
+        full=image.convert("RGB")
+    sheet=Image.new("RGB",(1540,720),"#102539")
+    pen=ImageDraw.Draw(sheet)
+    text(pen,30,24,f"Order sensitivity   /   {key}     ·     IoU {float(row['iou']):.1%}",34)
+    marked=full.copy()
+    draw=ImageDraw.Draw(marked)
+    panels=[marked]
+    for order,color in [("crop_first","#77ffd7"),("enhance_first","#ffab52")]:
+        result=editor.process(full,order=order,strength=STRENGTH)
+        assert list(result.box)==json.loads(row[order+"_box"])
+        l,t,r,b=result.box
+        draw.rectangle((l,t,r-1,b-1),outline=color,width=4)
+        panels.append(result.image)
+    for i,(photo,title,color) in enumerate(zip(panels,["Original + boxes","Crop first","Enhance first"],
+                                               ["white","#77ffd7","#ffab52"])):
+        x=25+505*i
+        text(pen,x,93,title,26,color)
+        photo.thumbnail((480,500))
+        sheet.paste(photo,(x+(480-photo.width)//2,145+(500-photo.height)//2))
+    text(pen,30,664,"Lowest overlap among 498 photos. This example is separate from the 12 randomly sampled photos.",23)
+    assert key not in json.loads((OUT/"protocol.json").read_text())["sample"]
+    sheet.save(OUT/"order_example.png")
+    print(row)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--example", action="store_true",
+                        help="Render only the test image with the lowest crop overlap.")
+    if parser.parse_args().example:
+        order_example()
+    else:
+        main()

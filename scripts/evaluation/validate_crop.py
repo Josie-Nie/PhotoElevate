@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"src"))
 from photoelevate.gaic import GAIC
 from photoelevate.smart_crop import candidates, SmartCropper

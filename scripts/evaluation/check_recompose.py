@@ -1,11 +1,11 @@
-"""Deterministic smoke sample, not a human preference study."""
+"""Compare recomposition modes on a fixed GAIC validation sample."""
 from pathlib import Path
 import csv
 import sys
 from PIL import Image, ImageDraw, ImageFont
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from src.photoelevate.smart_crop import SmartCropper
 

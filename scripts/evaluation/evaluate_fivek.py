@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from photoelevate.inference import Enhancer, WEIGHTS
 from photoelevate.baselines import enhance, quality

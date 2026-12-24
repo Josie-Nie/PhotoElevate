@@ -5,7 +5,7 @@ import shutil
 import urllib.request
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[1] / "data/raw/gaic"
+ROOT = Path(__file__).resolve().parents[2] / "data/raw/gaic"
 URL = "https://drive.usercontent.google.com/download?export=download&confirm=t&id=1tDdQqDe8dMoMIVi9Z0WWI5vtRViy01nR"
 
 

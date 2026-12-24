@@ -1,9 +1,13 @@
 """Render validation summaries and deliberately contrasting examples."""
+import sys
+from pathlib import Path
 import csv
 from collections import defaultdict
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
-from validate_crop import ROOT, OUT
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.evaluation.validate_crop import ROOT, OUT
 from photoelevate.protection import attention
 
 groups = defaultdict(dict)

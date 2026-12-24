@@ -7,7 +7,7 @@ import math
 from statistics import mean, pstdev
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/gaic/GAIC"
 
 

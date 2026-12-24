@@ -1,11 +1,15 @@
 """Compare at the website's 80% default on FiveK validation only."""
+import sys
+from pathlib import Path
 import csv
 import hashlib
 from time import perf_counter
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from evaluate_fivek import ROOT, read, quality, Enhancer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.evaluation.evaluate_fivek import ROOT, read, quality, Enhancer
 from photoelevate.adaptive import finish, luminance
 
 OUT = ROOT/"results/adaptive_val"

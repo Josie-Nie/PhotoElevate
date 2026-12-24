@@ -9,7 +9,7 @@ from PIL import Image
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"src"))
 from photoelevate.pipeline import PhotoElevate, area, iou
 from photoelevate.cropping import BACKBONE
@@ -38,7 +38,7 @@ def main():
     protocol = dict(seed=SEED, sample=ids, strength=STRENGTH, ratio="auto", primary="crop_first",
                     hashes={str(p.relative_to(ROOT).as_posix()):digest(p) for p in weights+[BACKBONE,manifest]})
     editor = PhotoElevate()
-    print("Device",editor.enhancer.device,"Study sample",ids,flush=True)
+    print("Device",editor.enhancer.device,"Comparison sample",ids,flush=True)
     OUT.mkdir(exist_ok=True,parents=True)
     with (OUT/"order.csv").open("w",newline="") as f:
         writer=csv.writer(f)

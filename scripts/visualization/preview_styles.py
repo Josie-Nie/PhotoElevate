@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from src.photoelevate.inference import Enhancer
 from src.photoelevate.adaptive import LOOKS, finish
