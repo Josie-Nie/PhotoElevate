@@ -2,33 +2,38 @@
 
 A local photo editor built with Python and PyTorch. A residual U-Net adjusts light and color. A trained regression head ranks candidate crops using frozen ResNet18 features and geometry. The editor supports before/after comparison, six styles, manual cropping and optional subject-aware recomposition.
 
-## Setup
+## Quick start
 
-The lock targets Windows x64, Python 3.14 and the CUDA 12.8 builds of PyTorch and torchvision. Install [uv](https://docs.astral.sh/uv/) and run these PowerShell commands from the repository root.
+**No training or datasets are required to run the editor.** Git includes all four trained checkpoints and their training histories. A first-time setup needs internet access for the Python packages and two public torchvision models.
+
+On Windows x64, install [uv](https://docs.astral.sh/uv/) and Python 3.14. Open PowerShell in the cloned folder containing `pyproject.toml`. The locked environment uses CUDA 12.8 builds and requires several GB of disk space.
 
 ```powershell
 uv sync --locked
 $py = ".\.venv\Scripts\python.exe"
-& $py -m unittest discover -s tests
-& $py scripts/verify_submission.py --results-only
-```
-
-The verification command recomputes archived metrics from the tracked CSV files. It needs no weights or training images. For a CUDA installation, check the GPU with `& $py scripts/check_environment.py`.
-
-## Run the editor
-
-**Trained weights are excluded from Git.** A fresh checkout needs the two local files below. Train them using the commands in the next section or copy them from an existing run, preserving their paths.
-
-- `checkpoints/enhancement/fivek_l1_ssim/best.pt`
-- `checkpoints/cropping/geometry/best.pt`
-
-```powershell
+& $py scripts/verify_submission.py
 & $py scripts/download_resnet18.py
-& $py scripts/download_detector.py  # optional for AI Recompose
+& $py scripts/download_detector.py
 & $py scripts/run_web.py
 ```
 
-Open http://127.0.0.1:8000/ and choose Try sample or upload a photograph. The local server uses CUDA when available and falls back to CPU. Stop it with Ctrl+C. The editor needs no training data after setup.
+Wait for the server URL, open http://127.0.0.1:8000/ and choose **Try sample** or upload a photo. Select **Auto Optimize** to combine cropping and enhancement. Stop the server with Ctrl+C. CUDA is selected automatically with CPU fallback.
+
+The two download scripts fetch about 119 MiB total and check the files before use. ResNet18 provides the frozen features required by the crop ranker. Faster R-CNN is only needed for AI Recompose. Skip the detector download if you only need standard cropping. On later visits, run `.\.venv\Scripts\python.exe scripts/run_web.py` directly.
+
+## Included checkpoints
+
+Each directory contains the validation-selected `best.pt` and a `metrics.csv` log covering 15 epochs. The four weights use about 14.2 MiB in total.
+
+| Model | Directory | Selected epoch | Role |
+|---|---|---:|---|
+| Residual U-Net, L1 + SSIM | [fivek_l1_ssim](checkpoints/enhancement/fivek_l1_ssim) | 14 | Editor enhancement |
+| Visual + geometry | [geometry](checkpoints/cropping/geometry) | 1 | Editor crop ranking |
+| Residual U-Net, L1 | [fivek_l1](checkpoints/enhancement/fivek_l1) | 14 | Comparison |
+| Visual only | [visual](checkpoints/cropping/visual) | 10 | Comparison |
+
+The verification script compares all four checkpoint hashes with the evaluation protocols and recomputes archived metrics from CSVs. Run `& $py -m unittest discover -s tests` for the test suite. The optional `& $py scripts/check_environment.py` diagnostic requires an NVIDIA GPU. Optimizer snapshots and third-party weights stay outside Git.
+
 
 For single-image inference:
 
@@ -37,9 +42,9 @@ For single-image inference:
 & $py scripts/crop_photo.py "source.jpg" "crop.png" --ratio auto --preview "box.png"
 ```
 
-## Data and training
+## Optional dataset setup and retraining
 
-Use CUDA and a fresh run directory for training. Skip downloads when the extracted files are already present. The download scripts fetch external data. Review the applicable usage terms before use or redistribution.
+For evaluation only, run the download and preparation commands below and skip all training commands. To train from scratch, use CUDA in a separate clone. Before training, move the included `checkpoints/enhancement` and `checkpoints/cropping` directories outside that clone. The trainers protect existing run directories. Keep `checkpoints/backbones` in place. Skip downloads when the extracted files are already present. The download scripts fetch external data. Review the applicable usage terms before use or redistribution.
 
 ### Enhancement
 

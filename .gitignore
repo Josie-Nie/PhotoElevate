@@ -9,7 +9,7 @@ __pycache__/
 /data/**
 !/data/**/
 !/data/**/.gitkeep
-/checkpoints/*
+/checkpoints/**
 !/checkpoints/.gitkeep
 /results/*
 !/results/.gitkeep
@@ -24,3 +24,19 @@ runs/
 *.doc
 *.pdf
 ~$*
+
+# Ship only the selected checkpoints and their epoch logs.
+!/checkpoints/enhancement/
+!/checkpoints/cropping/
+!/checkpoints/enhancement/fivek_l1/
+!/checkpoints/enhancement/fivek_l1_ssim/
+!/checkpoints/cropping/visual/
+!/checkpoints/cropping/geometry/
+!/checkpoints/enhancement/fivek_l1/best.pt
+!/checkpoints/enhancement/fivek_l1/metrics.csv
+!/checkpoints/enhancement/fivek_l1_ssim/best.pt
+!/checkpoints/enhancement/fivek_l1_ssim/metrics.csv
+!/checkpoints/cropping/visual/best.pt
+!/checkpoints/cropping/visual/metrics.csv
+!/checkpoints/cropping/geometry/best.pt
+!/checkpoints/cropping/geometry/metrics.csv
