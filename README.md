@@ -18,9 +18,8 @@ PhotoElevate is an AI-powered photo editing web application that automatically i
 |---|---|---|
 | Photo Enhancement | Residual U-Net (L1 + SSIM) | MIT-Adobe FiveK |
 | Composition Optimization | ResNet18 + Geometry | GAIC |
-| Subject Detection | Pretrained Faster R-CNN | COCO |
 
-Four trained model checkpoints and their training logs are included in this repository. No additional training is required to run the application.
+Two deep learning models were developed for photo enhancement and composition optimization. Each model was evaluated using two experimental configurations. The trained weights and training logs are included in this repository. No additional training is required to run the application.
 
 ## Installation
 
