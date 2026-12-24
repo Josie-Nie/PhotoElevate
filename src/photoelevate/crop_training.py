@@ -1,4 +1,4 @@
-"""Frozen feature extraction and opt-in head training. No test split access."""
+"""Extract frozen features and fit crop scoring heads on the GAIC training split."""
 import csv
 import hashlib
 import math
@@ -57,7 +57,7 @@ def extract(config):
             raise ValueError("Incomplete features")
         atomic_save(dict(features=x, signature=signature(split)), dest)
         print("Saved", dest, tuple(x.shape), flush=True)
-    print("Extraction complete: train and val. No training.", flush=True)
+    print("Feature extraction complete for the training and validation splits.", flush=True)
 
 
 def load_cache(split):

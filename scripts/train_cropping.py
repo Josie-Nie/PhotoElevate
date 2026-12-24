@@ -1,4 +1,4 @@
-"""Safe default: forward-only checks on synthetic crops."""
+"""Extract GAIC features, train a crop ranker or run a synthetic inference check by default."""
 import argparse
 from pathlib import Path
 import sys
@@ -31,7 +31,7 @@ def check(cfg):
             raise ValueError("Invalid output")
         evaluate(labels.cpu().numpy(), scores.cpu().numpy(), {"synthetic": range(12)})
         print(variant, head.layers[0].in_features, "inputs,", scores.shape, "OK")
-    print("CHECK ONLY: synthetic inference passed. No GAIC extraction or training.")
+    print("Crop ranker inference check passed.")
 
 
 def main():

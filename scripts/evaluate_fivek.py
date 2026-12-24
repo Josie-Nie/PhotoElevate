@@ -1,4 +1,4 @@
-"""Frozen FiveK test protocol. Run from PyCharm without arguments."""
+"""Evaluate fixed checkpoints on the held-out FiveK split."""
 import csv
 import hashlib
 import json

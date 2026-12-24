@@ -1,4 +1,4 @@
-"""Audit recorded runs using only the standard library. Run before regenerating results."""
+"""Verify checkpoint hashes and recompute archived metrics from per-image scores."""
 import argparse
 import csv
 import hashlib

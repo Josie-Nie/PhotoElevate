@@ -1,4 +1,4 @@
-"""Default: synthetic inference only. Training requires an explicit opt-in."""
+"""Train a residual U-Net on FiveK or run a synthetic inference check by default."""
 import argparse
 from pathlib import Path
 import re
@@ -28,7 +28,7 @@ def check(config):
         if not torch.isfinite(value):
             raise ValueError("Loss check failed")
         print("Verified", tuple(pred.shape))
-    print("CHECK ONLY: synthetic inference passed. No training or checkpoints.")
+    print("Residual U-Net inference check passed.")
 
 
 def main():

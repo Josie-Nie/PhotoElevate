@@ -1,4 +1,4 @@
-"""Run a single crop in PyCharm. The source is never overwritten."""
+"""Crop a single photograph to a separate output file."""
 import argparse
 from pathlib import Path
 import sys

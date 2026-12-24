@@ -1,4 +1,4 @@
-"""Aggregate only complete, matching study sessions; never create sample votes."""
+"""Aggregate completed preference sessions that match the study protocol."""
 import json
 import csv
 from collections import Counter

@@ -184,7 +184,7 @@ class Editor(BaseHTTPRequestHandler):
             self.reply(b"GPU memory full. Try a smaller photo.", "text/plain", 503)
         except Exception:
             traceback.print_exc()
-            self.reply(b"Processing failed. See PyCharm for details.", "text/plain", 500)
+            self.reply(b"Processing failed. See the server log for details.", "text/plain", 500)
         finally:
             LOCK.release()
 

@@ -1,4 +1,4 @@
-"""Fetch official ImageNet weights without touching GAIC or training."""
+"""Download and verify the ImageNet weights for ResNet18."""
 from pathlib import Path
 import hashlib
 import torch

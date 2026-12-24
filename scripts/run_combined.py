@@ -1,4 +1,4 @@
-"""Paired order diagnostic. No training or preference responses."""
+"""Compare crop-first and enhancement-first processing on paired inputs."""
 import csv
 from pathlib import Path
 import sys

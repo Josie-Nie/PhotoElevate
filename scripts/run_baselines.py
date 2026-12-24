@@ -1,4 +1,4 @@
-"""Run only on validation manifests. No model or weight loading."""
+"""Evaluate traditional enhancement and cropping methods on the validation splits."""
 from pathlib import Path
 from time import perf_counter
 import csv

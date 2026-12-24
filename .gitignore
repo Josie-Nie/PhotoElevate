@@ -25,7 +25,7 @@ runs/
 *.pdf
 ~$*
 
-# Ship only the selected checkpoints and their epoch logs.
+# Validation-selected checkpoints and corresponding epoch logs.
 !/checkpoints/enhancement/
 !/checkpoints/cropping/
 !/checkpoints/enhancement/fivek_l1/

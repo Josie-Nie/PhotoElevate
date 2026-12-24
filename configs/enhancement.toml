@@ -1,4 +1,3 @@
-# Defaults for a single 8 GB laptop GPU. Change only before starting a new run.
 seed = 5910
 width = 32
 crop = 256

@@ -1,4 +1,4 @@
-"""Offline study. Preview is the safe default. Only explicit submission writes votes."""
+"""Offline preference study with separate practice and collection modes."""
 import argparse
 import hashlib
 import json

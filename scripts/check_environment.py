@@ -11,7 +11,7 @@ def main() -> None:
     print("Python", sys.version.split()[0], sys.executable)
     print("torch", torch.__version__, "torchvision", torchvision.__version__)
     if Path(sys.prefix).resolve() != (root / ".venv").resolve():
-        raise RuntimeError("Select the project's .venv interpreter in PyCharm.")
+        raise RuntimeError("Expected the Python interpreter from the project's .venv.")
     if torch.version.cuda != "12.8" or not torch.cuda.is_available():
         raise RuntimeError("Expected a CUDA 12.8 build and an accessible NVIDIA GPU.")
     print("GPU", torch.cuda.get_device_name(0))

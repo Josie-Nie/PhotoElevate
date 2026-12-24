@@ -1,4 +1,4 @@
-"""Training utilities. Importing this module never starts a run."""
+"""FiveK training, validation and checkpoint management."""
 import csv
 import hashlib
 import math

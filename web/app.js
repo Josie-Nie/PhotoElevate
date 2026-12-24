@@ -235,7 +235,7 @@ async function processNext() {
       statusLine.textContent = error.name === "AbortError"
         ? "Processing timed out. Try a smaller photo."
         : error instanceof TypeError
-          ? "Cannot reach PhotoElevate. Check the PyCharm server and retry."
+          ? "Cannot reach PhotoElevate. Check that the local server is running."
           : error.message;
       mode("Original");
     }
