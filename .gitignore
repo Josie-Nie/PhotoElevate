@@ -16,3 +16,11 @@ __pycache__/
 *.pt
 *.pth
 runs/
+
+# Local IDE settings and standalone deliverables
+.run/
+*.zip
+*.docx
+*.doc
+*.pdf
+~$*
